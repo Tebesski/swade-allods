@@ -1,194 +1,192 @@
 {
-  "id": "swade-allods",
-  "title": "SWADE Allods",
-  "description": "Allods setting rules, character options, powers, equipment, and table macros for Savage Worlds Adventure Edition.",
-  "version": "1.2.0",
-  "styles": [
-    "styles/equipment-builder.css",
-    "styles/gear-console.css"
-  ],
-  "compatibility": {
-    "minimum": "14",
-    "verified": "14",
-    "maximum": "14"
-  },
-  "esmodules": [
-    "scripts/main.mjs"
-  ],
-  "relationships": {
-    "systems": [
-      {
-        "id": "swade",
-        "type": "system",
-        "compatibility": {
-          "minimum": "6.0.4"
-        }
-      }
-    ],
-    "requires": [
-      {
-        "id": "swade-better-setting",
-        "type": "module"
-      },
-      {
-        "id": "swade-better-effects",
-        "type": "module"
-      },
-      {
-        "id": "swade-better-powers",
-        "type": "module"
-      },
-      {
-        "id": "swade-better-templates",
-        "type": "module"
-      },
-      {
-        "id": "swade-better-usables",
-        "type": "module"
-      },
-      {
-        "id": "swade-grid-inventory",
-        "type": "module"
-      }
-    ]
-  },
-  "packs": [
-    {
-      "name": "rules",
-      "label": "Allods Rules",
-      "type": "JournalEntry",
-      "path": "packs/rules-setting",
-      "system": "swade"
-    },
-    {
-      "name": "backgrounds",
-      "label": "Allods Arcane Backgrounds",
-      "type": "Item",
-      "path": "packs/backgrounds-setting",
-      "system": "swade"
-    },
-    {
-      "name": "powers",
-      "label": "Allods Powers",
-      "type": "Item",
-      "path": "packs/powers-setting",
-      "system": "swade"
-    },
-    {
-      "name": "edges",
-      "label": "Allods Edges",
-      "type": "Item",
-      "path": "packs/edges-setting",
-      "system": "swade"
-    },
-    {
-      "name": "hindrances",
-      "label": "Allods Hindrances",
-      "type": "Item",
-      "path": "packs/hindrances-setting",
-      "system": "swade"
-    },
-    {
-      "name": "ancestries",
-      "label": "Allods Ancestries",
-      "type": "Item",
-      "path": "packs/ancestries-setting",
-      "system": "swade"
-    },
-    {
-      "name": "mutations",
-      "label": "Allods Mutations",
-      "type": "Item",
-      "path": "packs/mutations-setting",
-      "system": "swade"
-    },
-    {
-      "name": "equipment",
-      "label": "Allods Equipment",
-      "type": "Item",
-      "path": "packs/equipment-setting",
-      "system": "swade"
-    },
-    {
-      "name": "gear",
-      "label": "Allods Gear",
-      "type": "Item",
-      "path": "packs/gear-setting",
-      "system": "swade"
-    },
-    {
-      "name": "gear-tools",
-      "label": "Allods Gear Tools",
-      "type": "Macro",
-      "path": "packs/gear-tools-icons",
-      "system": "swade"
-    },
-    {
-      "name": "effects",
-      "label": "Allods Effects",
-      "type": "Item",
-      "path": "packs/effects-setting",
-      "system": "swade"
-    },
-    {
-      "name": "actions",
-      "label": "Allods Actions",
-      "type": "Item",
-      "path": "packs/actions-setting",
-      "system": "swade"
-    },
-    {
-      "name": "skills",
-      "label": "Allods Setting Skills",
-      "type": "Item",
-      "path": "packs/skills-setting",
-      "system": "swade"
-    },
-    {
-      "name": "macros",
-      "label": "Allods Macros",
-      "type": "Macro",
-      "path": "packs/macros-setting",
-      "system": "swade"
-    },
-    {
-      "name": "equipment-tools",
-      "label": "Allods Equipment Tools",
-      "path": "packs/equipment-tools-icons",
-      "type": "Macro",
-      "system": "swade"
-    },
-    {
-      "name": "weapon-accessories",
-      "label": "Allods Weapon Accessories",
-      "path": "packs/weapon-accessories",
-      "type": "Item",
-      "system": "swade"
-    }
-  ],
-  "packFolders": [
-    {
-      "name": "Allods",
-      "sorting": "m",
-      "color": "#244b52",
-      "packs": [
-        "rules",
-        "ancestries",
-        "backgrounds",
-        "skills",
-        "powers",
-        "edges",
-        "hindrances",
-        "mutations",
-        "equipment",
-        "gear",
-        "gear-tools",
-        "effects",
-        "actions",
-        "macros",
-        "equipment-tools",
-        "weapon-accessories"
+   "id": "swade-allods",
+   "title": "SWADE Allods",
+   "description": "Allods setting rules, character options, powers, equipment, and table macros for Savage Worlds Adventure Edition.",
+   "version": "#{VERSION}#",
+   "styles": ["styles/equipment-builder.css", "styles/gear-console.css"],
+   "compatibility": {
+      "minimum": "14",
+      "verified": "14",
+      "maximum": "14"
+   },
+   "esmodules": ["scripts/main.mjs"],
+   "relationships": {
+      "systems": [
+         {
+            "id": "swade",
+            "type": "system",
+            "compatibility": {
+               "minimum": "6.0.4"
+            }
+         }
+      ],
+      "requires": [
+         {
+            "id": "swade-better-setting",
+            "type": "module"
+         },
+         {
+            "id": "swade-better-effects",
+            "type": "module"
+         },
+         {
+            "id": "swade-better-powers",
+            "type": "module"
+         },
+         {
+            "id": "swade-better-templates",
+            "type": "module"
+         },
+         {
+            "id": "swade-better-usables",
+            "type": "module"
+         },
+         {
+            "id": "swade-grid-inventory",
+            "type": "module"
+         }
       ]
-    }
-  ]
+   },
+   "packs": [
+      {
+         "name": "rules",
+         "label": "Allods Rules",
+         "type": "JournalEntry",
+         "path": "packs/rules-setting",
+         "system": "swade"
+      },
+      {
+         "name": "backgrounds",
+         "label": "Allods Arcane Backgrounds",
+         "type": "Item",
+         "path": "packs/backgrounds-setting",
+         "system": "swade"
+      },
+      {
+         "name": "powers",
+         "label": "Allods Powers",
+         "type": "Item",
+         "path": "packs/powers-setting",
+         "system": "swade"
+      },
+      {
+         "name": "edges",
+         "label": "Allods Edges",
+         "type": "Item",
+         "path": "packs/edges-setting",
+         "system": "swade"
+      },
+      {
+         "name": "hindrances",
+         "label": "Allods Hindrances",
+         "type": "Item",
+         "path": "packs/hindrances-setting",
+         "system": "swade"
+      },
+      {
+         "name": "ancestries",
+         "label": "Allods Ancestries",
+         "type": "Item",
+         "path": "packs/ancestries-setting",
+         "system": "swade"
+      },
+      {
+         "name": "mutations",
+         "label": "Allods Mutations",
+         "type": "Item",
+         "path": "packs/mutations-setting",
+         "system": "swade"
+      },
+      {
+         "name": "equipment",
+         "label": "Allods Equipment",
+         "type": "Item",
+         "path": "packs/equipment-setting",
+         "system": "swade"
+      },
+      {
+         "name": "gear",
+         "label": "Allods Gear",
+         "type": "Item",
+         "path": "packs/gear-setting",
+         "system": "swade"
+      },
+      {
+         "name": "gear-tools",
+         "label": "Allods Gear Tools",
+         "type": "Macro",
+         "path": "packs/gear-tools-icons",
+         "system": "swade"
+      },
+      {
+         "name": "effects",
+         "label": "Allods Effects",
+         "type": "Item",
+         "path": "packs/effects-setting",
+         "system": "swade"
+      },
+      {
+         "name": "actions",
+         "label": "Allods Actions",
+         "type": "Item",
+         "path": "packs/actions-setting",
+         "system": "swade"
+      },
+      {
+         "name": "skills",
+         "label": "Allods Setting Skills",
+         "type": "Item",
+         "path": "packs/skills-setting",
+         "system": "swade"
+      },
+      {
+         "name": "macros",
+         "label": "Allods Macros",
+         "type": "Macro",
+         "path": "packs/macros-setting",
+         "system": "swade"
+      },
+      {
+         "name": "equipment-tools",
+         "label": "Allods Equipment Tools",
+         "path": "packs/equipment-tools-icons",
+         "type": "Macro",
+         "system": "swade"
+      },
+      {
+         "name": "weapon-accessories",
+         "label": "Allods Weapon Accessories",
+         "path": "packs/weapon-accessories",
+         "type": "Item",
+         "system": "swade"
+      }
+   ],
+   "packFolders": [
+      {
+         "name": "Allods",
+         "sorting": "m",
+         "color": "#244b52",
+         "packs": [
+            "rules",
+            "ancestries",
+            "backgrounds",
+            "skills",
+            "powers",
+            "edges",
+            "hindrances",
+            "mutations",
+            "equipment",
+            "gear",
+            "gear-tools",
+            "effects",
+            "actions",
+            "macros",
+            "equipment-tools",
+            "weapon-accessories"
+         ]
+      }
+   ],
+   "url": "#{URL}#",
+   "manifest": "#{MANIFEST}#",
+   "download": "#{DOWNLOAD}#"
 }
