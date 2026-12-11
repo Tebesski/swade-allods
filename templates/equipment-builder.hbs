@@ -1,0 +1,51 @@
+<div class="allods-builder">
+  <header class="allods-builder-bar">
+    <div class="allods-kind" role="group" aria-label="Equipment type">
+      <button type="button" data-action="chooseKind" data-kind="weapon" aria-pressed="true">
+        <i class="fa-solid fa-khanda" aria-hidden="true"></i> Weapon
+      </button>
+      <button type="button" data-action="chooseKind" data-kind="armour" aria-pressed="false">
+        <i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Armour
+      </button>
+      <button type="button" data-action="chooseKind" data-kind="helmet" aria-pressed="false">
+        <i class="fa-solid fa-helmet-safety" aria-hidden="true"></i> Helmet
+      </button>
+      <button type="button" data-action="chooseKind" data-kind="shield" aria-pressed="false">
+        <i class="fa-solid fa-shield" aria-hidden="true"></i> Shield
+      </button>
+      <button type="button" data-action="chooseKind" data-kind="accessory" aria-pressed="false">
+        <i class="fa-solid fa-crosshairs" aria-hidden="true"></i> Accessory
+      </button>
+    </div>
+  </header>
+  <div class="allods-builder-grid">
+    <section class="allods-builder-main" aria-label="Item editor">
+      <nav class="allods-views" aria-label="Builder sections">
+        <button type="button" data-action="chooseView" data-view="design" aria-pressed="true">Design</button>
+        <button type="button" data-action="chooseView" data-view="abilities" aria-pressed="false">Abilities</button>
+        <button type="button" data-action="chooseView" data-view="details" aria-pressed="false">Details</button>
+      </nav>
+      <div class="allods-builder-body"><div data-panel></div></div>
+    </section>
+    <aside class="allods-builder-side" aria-label="Preview and recipients">
+      <div data-summary></div>
+      <div class="allods-validation" data-errors aria-live="polite" hidden></div>
+      <section class="allods-recipient-section">
+        <div class="allods-section-title">
+          <h3>Selected tokens</h3>
+          <span class="allods-count" data-recipient-count>0</span>
+        </div>
+        <div data-recipients></div>
+      </section>
+    </aside>
+  </div>
+  <footer class="allods-builder-footer">
+    <div data-status role="status"></div>
+    <div class="allods-commit">
+      <button type="button" data-action="create"><i class="fa-solid fa-plus" aria-hidden="true"></i> Create item</button>
+      <button type="button" class="allods-primary" data-action="give">
+        <i class="fa-solid fa-box-open" aria-hidden="true"></i><span>Create &amp; give</span>
+      </button>
+    </div>
+  </footer>
+</div>

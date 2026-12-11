@@ -1,0 +1,315 @@
+{
+  "build": "tools/build-packs.mjs",
+  "references": [
+    {
+      "title": "Allods rules and prior automation decisions",
+      "path": "AUTOMATION-AUDIT.md",
+      "sections": [
+        "Where to use it",
+        "Edges and Hindrances that still need a ruling",
+        "Power adjudication still at the table",
+        "Equipment and gear that still need a ruling"
+      ]
+    },
+    {
+      "title": "Gear automation and device workflows",
+      "path": "GEAR-GUIDE.md"
+    }
+  ],
+  "optionalModules": ["swade-better-combat", "swade-hud"],
+  "decisions": [
+    {
+      "id": "impede-region",
+      "rule": "Impede · Difficult Ground and area sizes",
+      "status": "automated",
+      "source": "content/Powers.md, Impede",
+      "reason": "The region behavior and size choices are configured in the power source.",
+      "implementation": "Better Templates places a timed Medium region with Difficult Ground. Better Powers and Better Templates expose paid Small and Large variants.",
+      "documents": [
+        "powers.Item.c7622ac651ba2d7b"
+      ]
+    },
+    {
+      "id": "impede-selective",
+      "rule": "Impede · Selective",
+      "status": "assisted",
+      "source": "content/Powers.md, Impede",
+      "reason": "The trapping controls whether Selective applies to people, and the caster must declare the intended selection.",
+      "implementation": "The casting workflow tracks the Selective modifier cost.",
+      "documents": [
+        "powers.Item.c7622ac651ba2d7b"
+      ]
+    },
+    {
+      "id": "gear-bulk",
+      "rule": "Gear · Bulk",
+      "status": "automated",
+      "source": "content/Armour & Weapon Builder.md",
+      "reason": "Grid Inventory reads the configured Bulk fields.",
+      "implementation": "Equipment and gear generators set Grid Inventory Bulk for items with stated Bulk values."
+    },
+    {
+      "id": "gear-ablative",
+      "rule": "Armor abilities · Ablative absorption and facing",
+      "status": "manual",
+      "source": "AUTOMATION-AUDIT.md, Equipment and gear that still need a ruling",
+      "reason": "The builder preserves the rules in notes and flags. Resolution needs the attack direction or the state of the specific armor layer."
+    },
+    {
+      "id": "time-loop-rollback",
+      "rule": "Time Loop · Revert a turn",
+      "status": "blocked",
+      "source": "AUTOMATION-AUDIT.md, Power adjudication still at the table",
+      "reason": "The rule can affect linked damage, inventory, combat and state owned by other modules. The existing workflows lack a transaction that can restore all of them."
+    },
+    {
+      "id": "potent-fetish-two-powers",
+      "rule": "Potent Fetish · Two selected powers",
+      "status": "assisted",
+      "source": "Setting rules.md, Potent Fetish (3119–3128)",
+      "implementation": "Configure the fetish and two owned Anima Shaping powers. The chat button offers one free reroll on the selected failed cast while the item is equipped.",
+      "reason": "The player chooses the two powers and represents holding or prominently displaying the fetish by equipping it.",
+      "documents": [
+        "edges.Item.25b32cf5b9a8bb7f"
+      ]
+    },
+    {
+      "id": "gallows-humour-fear",
+      "rule": "Gallows Humour · Eloquence Fear check",
+      "status": "assisted",
+      "source": "Setting rules.md, Gallows Humour (3198–3206)",
+      "implementation": "The owned Edge opens an Eloquence roll with the Fear flag and the entered modifier. A raise posts the +1 Support instruction.",
+      "reason": "The GM declares the trigger and which allies are making the same Fear check, then applies their Support.",
+      "documents": [
+        "edges.Item.2f21c586c0ba9527"
+      ]
+    },
+    {
+      "id": "healing-steady-hands",
+      "rule": "Healing · Steady Hands",
+      "status": "automated",
+      "source": "Setting rules.md, Healing (8910–8935)",
+      "implementation": "The power lists +1 PP per ignored Wound penalty. Treat Patient caps the cost and offset at the caster’s remaining Wound penalty so it cannot turn existing relief into a bonus.",
+      "reason": "Use Treat Patient for the complete casting and treatment workflow.",
+      "documents": [
+        "powers.Item.a8cc1e06098f1a85"
+      ]
+    },
+    {
+      "id": "mind-parry-defenses",
+      "rule": "Mind Parry · Mental resistance and Armour",
+      "status": "assisted",
+      "source": "Setting rules.md, Mind Parry (9103–9117)",
+      "implementation": "Better Powers offers the success and raise templates. Better Effects applies the trait modifier and conditional Armour through the damage resolver when the incoming attack carries the mental flag.",
+      "reason": "The player declares the reaction and removes the effect when the spell finishes. Mind Parry does not stack with Arcane Resistance, so use the applicable bonus once.",
+      "documents": [
+        "powers.Item.7a4871af9f634721",
+        "effects.Item.8d1cc7ece96b52a6",
+        "effects.Item.22a1d97d769cb5f7"
+      ]
+    },
+    {
+      "id": "mind-parry-riposte",
+      "rule": "Mind Parry · Riposte",
+      "status": "assisted",
+      "source": "Setting rules.md, Mind Parry (9103–9117)",
+      "implementation": "The casting menu offers the reduced-cost option and labels the normal 2d6 and increased 4d6 rolls.",
+      "reason": "Confirm the original mental spell and the required opposing Smarts roll. The 1 PP version describes a risk but does not specify its full outcome, so confirm it with the GM.",
+      "documents": [
+        "powers.Item.7a4871af9f634721"
+      ]
+    },
+    {
+      "id": "mind-riding-injury",
+      "rule": "Mind Riding · Injury and lost contact",
+      "status": "assisted",
+      "source": "Setting rules.md, Mind Riding (9187–9198)",
+      "implementation": "Resolve Subject Injury verifies the active effect from the caster. It rolls Spirit with the entered Wound penalty. Failure applies Shaken and ends the link. Death ends the link and rolls a timed 1d6-round delay for ordinary Shaken recovery checks.",
+      "reason": "Confirm consent or opposition first, then identify the subject’s actual injuries, new Wounds or death. The action requires authority over both actors. Enforce the delay for alternative recovery workflows.",
+      "documents": [
+        "powers.Item.dd8a5c39851e7ab7",
+        "effects.Item.9d27bee237112192",
+        "effects.Item.7487ab95679345ae"
+      ]
+    },
+    {
+      "id": "conjure-item-ethereal-cost",
+      "rule": "Conjure Item · Ordinary and Ethereal weight",
+      "status": "assisted",
+      "source": "Setting rules.md, Conjure Item (9297–9317)",
+      "implementation": "Better Powers combines weight and Ethereal in one menu so the same weight is billed at 2 PP or 3 PP per pound.",
+      "reason": "The menu covers up to 12 pounds. The GM adjudicates larger items, eligible materials, Masterwork, reversion and applied weapon or encumbrance properties.",
+      "documents": [
+        "powers.Item.6c2b9548228c78a0"
+      ]
+    },
+    {
+      "id": "evil-eye-multiple-targets",
+      "rule": "The Evil Eye · Multiple Targets",
+      "status": "assisted",
+      "source": "Setting rules.md, The Evil Eye (9437–9456)",
+      "implementation": "Better Powers offers +2 PP per added target for up to six additional targets.",
+      "reason": "The 3 PP base cast covers the first target. Confirm eligible targets, each Spirit opposition, line of sight and Benny attempts. Enter any higher cost separately.",
+      "documents": [
+        "powers.Item.06f4ec03e08c4411"
+      ]
+    },
+    {
+      "id": "attract-hook-opposition",
+      "rule": "Attract · Hook resistance trait",
+      "status": "assisted",
+      "source": "Setting rules.md, Attract (9480–9504)",
+      "implementation": "The review button advertises Spirit for the base power or Strength when Hook was selected on the cast.",
+      "reason": "Choose that trait in the Better Effects opposed-roll dialog. Confirm displacement and whether targets collide.",
+      "documents": [
+        "powers.Item.7d6ae19b5f00981d"
+      ]
+    },
+    {
+      "id": "tremor-agility",
+      "rule": "Tremor · Placement, Vulnerable and Agility check",
+      "status": "assisted",
+      "source": "Setting rules.md, Tremor (9722–9743)",
+      "implementation": "Better Templates applies Vulnerable on placement and prompts affected tokens for Agility against TN 4. Strong applies −2 to that check.",
+      "reason": "The GM confirms failure and applies the Prone template, adding Shaken if the cast raised. The source does not give a Vulnerable duration, so the effect uses one round.",
+      "documents": [
+        "powers.Item.7450991902258c69",
+        "effects.Item.bc042fa7641aadc4",
+        "effects.Item.a6c112f0e144216b",
+        "effects.Item.32e1f3875479c6bd"
+      ]
+    },
+    {
+      "id": "tremor-quake",
+      "rule": "Tremor · Quake damage to structures",
+      "status": "assisted",
+      "source": "Setting rules.md, Tremor (9722–9743)",
+      "implementation": "Roll Quake posts the non-acing Heavy Damage roll after a successful paid cast. The dice depend on Strong and the casting raise.",
+      "reason": "Identify which structures are affected and apply the result to their Integrity. The chat roll does not damage actors or objects.",
+      "documents": [
+        "powers.Item.7450991902258c69"
+      ]
+    },
+    {
+      "id": "flat-power-resistance",
+      "rule": "Weakening Ground, Sanctuary, Repel and Nightmares · Flat resistance checks",
+      "status": "assisted",
+      "source": "Setting rules.md, Weakening Ground, Sanctuary, Repel, Nightmares",
+      "implementation": "The power cards retain region and effect aids and no longer offer the opposed-cast procedure for these independent checks.",
+      "reason": "Roll against TN 4 when the stated condition occurs. Apply any indicated penalty or state after identifying a matching creature, hostile action, move or sleep.",
+      "documents": [
+        "powers.Item.af39eddfd3f09ca7",
+        "powers.Item.284fda310b438458",
+        "powers.Item.1e51fdd63c6c9bd2",
+        "powers.Item.00c792abc641e9a9"
+      ]
+    },
+    {
+      "id": "force-field-pool",
+      "rule": "Force Field · Sustain, spend or end",
+      "status": "assisted",
+      "source": "Setting rules.md, Force Field (9872–9895)",
+      "implementation": "After the caster applies the marker, Sustain or End Field spends the confirmed cost from the owning casting entry and removes the marker on depletion or dismissal.",
+      "reason": "Judge what crosses the boundary, damage expressed as dice, overflow, elapsed exposure, Size and the cost for a No PP caster. Remove the region when the field ends.",
+      "documents": [
+        "powers.Item.caa41b4aeed350d5"
+      ]
+    },
+    {
+      "id": "force-field-extra-area-tiers",
+      "rule": "Force Field · +6 and +8 area choices",
+      "status": "blocked",
+      "source": "Setting rules.md, Force Field (9872–9895)",
+      "reason": "The heading lists both prices but the prose describes only Medium for +2 and Large for +4. A GM ruling is needed to define the two additional options.",
+      "documents": [
+        "powers.Item.caa41b4aeed350d5"
+      ]
+    },
+    {
+      "id": "gear-native-recovery",
+      "rule": "Amulet of Natural Armour, Heartstopper and Mindbooster · Recovery benefits",
+      "status": "automated",
+      "source": "Setting rules.md, Amulet of Natural Armour, Heartstopper and Mindbooster",
+      "implementation": "The amulet variants modify native Vigour Soak. Timed drug effects modify native Spirit recovery. Heartstopper reduces MAP through Better Effects.",
+      "reason": "Equip the amulet or resolve the dose at its declared onset.",
+      "documents": [
+        "gear.Item.13c93a97f1ba50b3",
+        "gear.Item.dad7b247a156dc80",
+        "gear.Item.39283ed5b3109915",
+        "gear.Item.bbaf71f6c9d3d78e",
+        "effects.Item.ca1f2ecca98ff894",
+        "effects.Item.dc7fb165b0e1faab"
+      ]
+    },
+    {
+      "id": "cargo-loader-operation",
+      "rule": "Cargo Loader · Operation and pincer attacks",
+      "status": "assisted",
+      "source": "Setting rules.md, Cargo loader, and SWADE Core Rules, Improvised Weapons",
+      "implementation": "Better Combat Toggle and Gear Controls switch the Strength d12+6 and Pace 2 operation effect on or off. Better Effects Add Item grants and withdraws separate left and right pincer attacks. Each uses Fighting at −2 and deals Strength + d6. Grid Inventory treats them as natural weapons with zero additional Bulk.",
+      "reason": "The GM resolves actions with both arms and decides whether the pincers themselves are damaged. The setting does not give them separate durability.",
+      "documents": ["gear.Item.15e3108312978a31", "gear.Item.2108f04e73b5442d", "gear.Item.29881fb19331b110"]
+    },
+    {
+      "id": "hud-gear-controls",
+      "rule": "SWADE HUD · Gear Controls in Inventory",
+      "status": "automated",
+      "source": "GEAR-GUIDE.md, Allods gear automation",
+      "implementation": "Inventory shows a play button on owned gear with a compatible Allods control panel. It opens that item’s Gear Controls. The normal Use Item action remains available on charged gear. Panels follow effect and item updates, including shield burnout.",
+      "reason": "Every device still opens through its own panel and ownership checks. The HUD integration activates when SWADE HUD is enabled."
+    },
+    {
+      "id": "goggles-darkvision",
+      "rule": "Goggles of Night · Darkvision",
+      "status": "assisted",
+      "source": "Setting rules.md, Goggles of Night",
+      "implementation": "The worn Better Effects Sense effect grants token Darkvision with a range of 10 scene units. Unequip the goggles or disable the effect to restore the token’s normal settings.",
+      "reason": "Foundry uses scene distance units. On a scene measured in yards, 10 tabletop inches correspond to 20 yards. For the roll dialog or play without token vision, confirm the applicable illumination and range at the table.",
+      "documents": ["gear.Item.2581fe6c15a89d8d"]
+    },
+    {
+      "id": "visor-sense",
+      "rule": "Spec Ops Visor · Passive vision and scan",
+      "status": "assisted",
+      "source": "Setting rules.md, Spec Ops Visor",
+      "implementation": "Better Combat Toggle applies or removes the worn visor’s Better Effects Sense. While the visor is worn and switched on, the scan control adds +2 to Notice with the visor-scan tag and the visor suppresses illumination roll penalties.",
+      "reason": "The GM decides which sensor signature is being sought and whether dense materials conceal it or give a false reading.",
+      "documents": ["gear.Item.312c799211bba13f"]
+    },
+    {
+      "id": "gear-trait-configuration",
+      "rule": "Belt of Physical Might, Belt of Physical Perfection, Headband of Mental Prowess and Ring of the Skillful · Chosen trait",
+      "status": "assisted",
+      "source": "Setting rules.md, Various and Rings",
+      "implementation": "Choose Trait stores a transferable effect on the specific gear item. Lesser and greater variants increase selected attributes by one or two die types. The ring increases the selected skill by +1. Equipping activates the bonus and unequipping withdraws it.",
+      "reason": "Choose or roll the attribute established at creation or when found before configuring the item. The GM confirms eligibility for custom skills, which Foundry does not universally classify as combat or arcane.",
+      "documents": ["gear.Item.7d04ed516ca2f6d8", "gear.Item.a7bcb5054e7ba268", "gear.Item.02f0fd03242e287c", "gear.Item.352156e08f6edd32", "gear.Item.fa8b2dde91ce448a", "gear.Item.55265ab3678eb1db", "gear.Item.9cf6323f4ed2fde1"]
+    },
+    {
+      "id": "periapt-disease-immunity",
+      "rule": "Periapt of Health · Disease immunity",
+      "status": "assisted",
+      "source": "Setting rules.md, Periapt of Health",
+      "implementation": "The equipped periapt uses Better Effects Immunity against damage and effects identified by the disease flag.",
+      "reason": "Tag disease damage or the effect as disease. Untagged hazards and diseases resolved outside Better Effects need a GM ruling.",
+      "documents": ["gear.Item.c55c6d6daf15dae1"]
+    },
+    {
+      "id": "slippers-spider-climbing",
+      "rule": "Slippers of Spider Climbing · Wall Walker",
+      "status": "assisted",
+      "source": "Setting rules.md, Slippers of Spider Climbing, and SWADE Core Rules, Wall Walker",
+      "implementation": "Wearing the slippers applies +4 to Athletics checks tagged spider-climbing.",
+      "reason": "The GM identifies eligible surface, confirms vertical or ceiling movement at half Pace, and judges surfaces too slippery for the item. Foundry has no climbing Pace or slippery-surface type in this workflow.",
+      "documents": ["gear.Item.b158504437f96c1c"]
+    },
+    {
+      "id": "compendium-source-review",
+      "rule": "Import audit · Coverage and representation",
+      "status": "assisted",
+      "source": "Setting rules.md, full export",
+      "implementation": "Compared the export’s named powers, Edges, Hindrances, gear, equipment, backgrounds and skills with the installed packs. Verified stable document IDs; Scope and Weapon Gimble are in the separate accessory pack, and shield damage is a native Bash action.",
+      "reason": "Combat Specialty pricing depends on the approved Edge rank. The M.E.C.H. section contains a training gate, with no equipment profile. Source-book overlaps are limited to available references."
+    }
+  ]
+}

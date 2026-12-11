@@ -1,0 +1,1190 @@
+{
+  "weapon": [
+    {
+      "id": "accuracy",
+      "name": "Accuracy",
+      "points": 4,
+      "text": "The base range of the weapon is tripled instead of doubled (missile only)."
+    },
+    {
+      "id": "ammo",
+      "name": "Ammo",
+      "points": 4,
+      "text": "This is now a missile weapon. Double the base range (ranged only)."
+    },
+    {
+      "id": "area-effect",
+      "name": "Area-Effect",
+      "points": 4,
+      "text": "Weapon uses a Small Burst Template (ranged only)."
+    },
+    {
+      "id": "automatic",
+      "name": "Automatic",
+      "points": 4,
+      "text": "Weapon has a Rate of Fire of 3 (gunpowder only)."
+    },
+    {
+      "id": "extreme-range",
+      "name": "Extreme Range",
+      "points": 4,
+      "text": "This is now a ranged weapon with a base range of 6/12/24."
+    },
+    {
+      "id": "multishot",
+      "name": "Multishot",
+      "points": 4,
+      "text": "Weapon gains Double Tap, or +2 attack if it has Spread (gunpowder only)."
+    },
+    {
+      "id": "very-high-damage",
+      "name": "Very High Damage",
+      "points": 4,
+      "text": "+2 steps to this weapon's melee damage die (e.g., d6 becomes d10)."
+    },
+    {
+      "id": "very-high-powered",
+      "name": "Very High Powered",
+      "points": 4,
+      "text": "Increases the ranged damage to 2d8 (missile only, not Spread)."
+    },
+    {
+      "id": "winch",
+      "name": "Winch",
+      "points": 4,
+      "text": "The tension on a loaded weapon may be increased as an action, granting an additional +1d6 damage on a raise. This may be increased to a maximum of +2d6, at a cost of one action per additional die. The weapon may be winched in advance. The accumulated bonus is lost when the weapon is fired, regardless of whether the attack succeeds (missile only, not other Raise Die abilities)."
+    },
+    {
+      "id": "always-ready",
+      "name": "Always Ready",
+      "points": 3,
+      "text": "No need to be drawn (not Unwieldy or Concealable, natural weapons only)."
+    },
+    {
+      "id": "extreme-raise-die",
+      "name": "Extreme Raise Die",
+      "points": 3,
+      "text": "+3 steps to the extra damage die this weapon gains on a raise."
+    },
+    {
+      "id": "indestructible",
+      "name": "Indestructible",
+      "points": 3,
+      "text": "Weapon has infinite Toughness, and cannot be damaged (magic only)."
+    },
+    {
+      "id": "long-range",
+      "name": "Long Range",
+      "points": 3,
+      "text": "This is now a ranged weapon with a base range of 5/10/20."
+    },
+    {
+      "id": "mystic-edge",
+      "name": "Mystic Edge",
+      "points": 3,
+      "text": "Gain one specific Edge when using this weapon (magic only)."
+    },
+    {
+      "id": "strong-defence",
+      "name": "Strong Defence",
+      "points": 3,
+      "text": "+1 Parry while holding this weapon in your hand."
+    },
+    {
+      "id": "strong-offence",
+      "name": "Strong Offence",
+      "points": 3,
+      "text": "+1 to Fighting rolls made with this weapon."
+    },
+    {
+      "id": "reach",
+      "name": "Reach",
+      "points": 3,
+      "text": "+1\" melee reach."
+    },
+    {
+      "id": "knockdown",
+      "name": "Knockdown",
+      "points": 3,
+      "text": "If an attack with this weapon hits, the target must make a Vigour roll or be knocked prone."
+    },
+    {
+      "id": "heavy-weapon",
+      "name": "Heavy Weapon",
+      "points": 3,
+      "text": "Weapon counts as a Heavy Weapon."
+    },
+    {
+      "id": "stun-charge",
+      "name": "Stun Charge",
+      "points": 3,
+      "text": "After a target took damage from this weapon, it must make a Vigour roll or fall prone and become Incapacitated. Recovery follows the Stun Charge rules below. An unpowered stun weapon functions as its base weapon type (requires Charge, and Mana-Tech or Magical)."
+    },
+    {
+      "id": "crude",
+      "name": "Crude",
+      "points": 2,
+      "text": "Reduce the weapon's Purchase Tier by 2."
+    },
+    {
+      "id": "double-barrel",
+      "name": "Double-Barrel",
+      "points": 2,
+      "text": "Weapon has a Rate of Fire of 2 (gunpowder/cordite only)."
+    },
+    {
+      "id": "entangling",
+      "name": "Entangling",
+      "points": 2,
+      "text": "Entangles on raise (instead of damage), use raise die for opposed escape roll."
+    },
+    {
+      "id": "high-damage",
+      "name": "High Damage",
+      "points": 2,
+      "text": "+1 step to this weapon's melee damage die (e.g., d6 becomes d8)."
+    },
+    {
+      "id": "high-penetration",
+      "name": "High Penetration",
+      "points": 2,
+      "text": "Weapon has AP 2 (doesn't stack with other AP)."
+    },
+    {
+      "id": "high-powered",
+      "name": "High Powered",
+      "points": 2,
+      "text": "Increases the ranged damage to 2d6+1 (missile only, not Spread)."
+    },
+    {
+      "id": "medium-range",
+      "name": "Medium Range",
+      "points": 2,
+      "text": "This is now a ranged weapon with a base range of 4/8/16."
+    },
+    {
+      "id": "very-high-raise-die",
+      "name": "Very High Raise Die",
+      "points": 2,
+      "text": "+2 steps to the extra damage die this weapon gains on a raise."
+    },
+    {
+      "id": "very-tough",
+      "name": "Very Tough",
+      "points": 2,
+      "text": "Toughness 15, three wound levels, wielder may Soak with a Fighting roll."
+    },
+    {
+      "id": "bludgeoning",
+      "name": "Bludgeoning",
+      "points": 1,
+      "text": "Weapon has AP 2 vs. rigid armour (doesn't stack with other AP)."
+    },
+    {
+      "id": "balanced",
+      "name": "Balanced",
+      "points": 1,
+      "text": "Reduce the item's Minimum Strength by one die step, to a minimum of d4."
+    },
+    {
+      "id": "charging",
+      "name": "Charging",
+      "points": 1,
+      "text": "Weapon has AP 2 when charging on a mount (doesn't stack with other AP)."
+    },
+    {
+      "id": "cheap",
+      "name": "Cheap",
+      "points": 1,
+      "text": "Reduce the weapon's Purchase Tier by 1."
+    },
+    {
+      "id": "concealable",
+      "name": "Concealable",
+      "points": 1,
+      "text": "+2 Agility to draw if a roll is required, opponents suffer −2 Notice to spot the weapon."
+    },
+    {
+      "id": "elemental",
+      "name": "Elemental",
+      "points": 1,
+      "text": "Weapon has one of the Elemental Abilities (see below)."
+    },
+    {
+      "id": "high-raise-die",
+      "name": "High Raise Die",
+      "points": 1,
+      "text": "+1 step to the extra damage die this weapon gains on a raise."
+    },
+    {
+      "id": "light",
+      "name": "Light",
+      "points": 1,
+      "text": "Weapon has L Bulk."
+    },
+    {
+      "id": "optionally-nonlethal",
+      "name": "Optionally Nonlethal",
+      "points": 1,
+      "text": "Weapon may inflict lethal or nonlethal damage without the usual penalty for nonlethal attacks."
+    },
+    {
+      "id": "penetrating",
+      "name": "Penetrating",
+      "points": 1,
+      "text": "Weapon has AP 1 vs. all armour types (doesn't stack with other AP)."
+    },
+    {
+      "id": "returning",
+      "name": "Returning",
+      "points": 1,
+      "text": "Summon to your hand as an action, if within range (ranged and magic only)."
+    },
+    {
+      "id": "short-range",
+      "name": "Short Range",
+      "points": 1,
+      "text": "This is now a ranged weapon with a base range of 3/6/12."
+    },
+    {
+      "id": "tough",
+      "name": "Tough",
+      "points": 1,
+      "text": "Toughness 12, also has three wound levels the same as a Wild Card."
+    },
+    {
+      "id": "two-handed",
+      "name": "Two-Handed",
+      "points": 1,
+      "text": "Requires both hands. Add one of the Two-Handed Abilities (see below)."
+    },
+    {
+      "id": "one-handed-shot",
+      "name": "One-Handed Shot",
+      "points": 1,
+      "text": "A two-handed missile weapon may be fired with one hand at a −2 penalty to Shooting, although both hands are still required to reload the weapon (Two-Handed only, not Bastard)."
+    },
+    {
+      "id": "scoped",
+      "name": "Scoped",
+      "points": 1,
+      "text": "When using the Aim maneuver, the character adds an additional +2 to Shooting rolls against targets at Medium, Long, or Extreme Range. In addition, scopes add +2 to Notice rolls made to view things at a distance."
+    },
+    {
+      "id": "point-blank-range",
+      "name": "Point-Blank Range",
+      "points": 0,
+      "text": "This is now a ranged weapon with a base range of 1/2/4 (Ammo only, not other Range abilities)."
+    },
+    {
+      "id": "no-raise-die",
+      "name": "No Raise Die",
+      "points": -4,
+      "text": "This weapon doesn't inflict any additional damage on a raise (not Entangling)."
+    },
+    {
+      "id": "non-melee",
+      "name": "Non-Melee",
+      "points": -4,
+      "text": "Treat as improvised weapon if used in melee (ranged only, not Weak Defence)."
+    },
+    {
+      "id": "single-use",
+      "name": "Single Use",
+      "points": -4,
+      "text": "Weapon is expended when used and must be replaced. This applies to the entire weapon and cannot be taken merely because the weapon expends ammunition."
+    },
+    {
+      "id": "exotic",
+      "name": "Exotic",
+      "points": -3,
+      "text": "−1 attack and Parry, unless you have Exotic Weapon Training for this weapon type."
+    },
+    {
+      "id": "slow-reload",
+      "name": "Slow Reload",
+      "points": -3,
+      "text": "Requires an action to reload after each attack (missile only)."
+    },
+    {
+      "id": "snapfire",
+      "name": "Snapfire",
+      "points": -3,
+      "text": "This weapon has the Snapfire penalty (gunpowder only)."
+    },
+    {
+      "id": "weak-defence",
+      "name": "Weak Defence",
+      "points": -3,
+      "text": "−1 Parry while holding this weapon (not Non-Melee)."
+    },
+    {
+      "id": "very-low-powered",
+      "name": "Very Low Powered",
+      "points": -3,
+      "text": "Reduce the weapon's ranged damage to either 2d4 or 1d10. The choice is made when the weapon is created (missile only)."
+    },
+    {
+      "id": "avoidable",
+      "name": "Avoidable",
+      "points": -2,
+      "text": "Attacks can be avoided with an Agility roll at −2 (Area-Effect only)."
+    },
+    {
+      "id": "backlash",
+      "name": "Backlash",
+      "points": -2,
+      "text": "If you roll 1 on the skill die when attacking with this weapon, you hit yourself for normal weapon damage, regardless of the Wild Die. If the attack succeeds, resolve damage against both yourself and the target separately (cannot be taken together with Unstable or Dangerous)."
+    },
+    {
+      "id": "carried",
+      "name": "Carried",
+      "points": -2,
+      "text": "Must always be carried (not Cover or Unwieldy)."
+    },
+    {
+      "id": "dangerous",
+      "name": "Dangerous",
+      "points": -2,
+      "text": "Use Innocent Bystander rules in melee, hit self on snake eyes (not ranged)."
+    },
+    {
+      "id": "grenade",
+      "name": "Grenade",
+      "points": -2,
+      "text": "Uses the rules for covering grenades, and can be thrown back (Avoidable only)."
+    },
+    {
+      "id": "low-damage",
+      "name": "Low Damage",
+      "points": -2,
+      "text": "−1 step to this weapon's damage die (e.g., d6 becomes d4) (not missile)."
+    },
+    {
+      "id": "low-powered",
+      "name": "Low Powered",
+      "points": -2,
+      "text": "Decrease the ranged damage to 2d4+1 (missile only)."
+    },
+    {
+      "id": "major-hindrance",
+      "name": "Major Hindrance",
+      "points": -2,
+      "text": "Owning this weapon gives you a Major Hindrance (magic only)."
+    },
+    {
+      "id": "masterwork",
+      "name": "Masterwork",
+      "points": -2,
+      "text": "Increase the weapon's Purchase Tier by 2."
+    },
+    {
+      "id": "unstable",
+      "name": "Unstable",
+      "points": -2,
+      "text": "Explodes if you roll 1 on the Shooting die, damaging wielder (Cordite only)."
+    },
+    {
+      "id": "very-fragile",
+      "name": "Very Fragile",
+      "points": -2,
+      "text": "Toughness 5, automatically breaks in melee if you roll 1 on the Fighting die."
+    },
+    {
+      "id": "expensive",
+      "name": "Expensive",
+      "points": -1,
+      "text": "Increase the weapon's Purchase Tier by 1."
+    },
+    {
+      "id": "fragile",
+      "name": "Fragile",
+      "points": -1,
+      "text": "Toughness 8, automatically breaks in melee if you roll snake eyes on your attack."
+    },
+    {
+      "id": "gun",
+      "name": "Gun",
+      "points": -1,
+      "text": "This is now a gunpowder weapon. It's noisy when fired (missile only)."
+    },
+    {
+      "id": "heavy",
+      "name": "Heavy",
+      "points": -1,
+      "text": "Weapon has 2 Bulk."
+    },
+    {
+      "id": "inaccurate",
+      "name": "Inaccurate",
+      "points": -1,
+      "text": "Range penalties for this weapon are doubled (−4 at Medium Range and −8 at Long Range) (ranged only)."
+    },
+    {
+      "id": "low-penetration",
+      "name": "Low Penetration",
+      "points": -1,
+      "text": "Weapon has AP −1 (i.e., −1 damage vs. an armoured opponent)."
+    },
+    {
+      "id": "low-raise-die",
+      "name": "Low Raise Die",
+      "points": -1,
+      "text": "−1 step to the extra damage die this weapon gains on a raise."
+    },
+    {
+      "id": "minor-hindrance",
+      "name": "Minor Hindrance",
+      "points": -1,
+      "text": "Owning this weapon gives you a Minor Hindrance (magic only)."
+    },
+    {
+      "id": "mounted",
+      "name": "Mounted",
+      "points": -1,
+      "text": "Treat as improvised weapon when wielder isn't mounted (non ranged)."
+    },
+    {
+      "id": "unwieldy",
+      "name": "Unwieldy",
+      "points": -1,
+      "text": "−2 to conceal, requires an action and an Agility roll to draw (not Cover or Carried)."
+    },
+    {
+      "id": "cumbersome",
+      "name": "Cumbersome",
+      "points": -1,
+      "text": "Reduce the wielder's Pace by 1 while holding this weapon."
+    },
+    {
+      "id": "demanding",
+      "name": "Demanding",
+      "points": -1,
+      "text": "Increase the item's Minimum Strength by one die step, to a maximum of d12."
+    }
+  ],
+  "armour": [
+    {
+      "id": "extreme-protection",
+      "name": "Extreme Protection",
+      "points": 4,
+      "text": "+4 Armour vs. one damage type (magic or mana-tech only)."
+    },
+    {
+      "id": "extreme-resilience",
+      "name": "Extreme Resilience",
+      "points": 4,
+      "text": "Base Armour 4 (magic or mana-tech only)."
+    },
+    {
+      "id": "heavy-armour",
+      "name": "Heavy Armour",
+      "points": 4,
+      "text": "You can only be injured by Heavy Weapons (magic or mana-tech only)."
+    },
+    {
+      "id": "very-heavy-ablative",
+      "name": "Very Heavy Ablative",
+      "points": 4,
+      "text": "Provides 4 points of ablative absorption (base Armour 4 or higher)."
+    },
+    {
+      "id": "heavy-ablative",
+      "name": "Heavy Ablative",
+      "points": 3,
+      "text": "Provides 3 points of ablative absorption (base Armour 3 or higher)."
+    },
+    {
+      "id": "high-protection",
+      "name": "High Protection",
+      "points": 3,
+      "text": "+3 Armour vs. one damage type (magic or mana-tech only)."
+    },
+    {
+      "id": "mystic-edge",
+      "name": "Mystic Edge",
+      "points": 3,
+      "text": "Gain one specific Edge when wearing this armour (magic only)."
+    },
+    {
+      "id": "weaponry",
+      "name": "Weaponry",
+      "points": 3,
+      "text": "Spikes, studded gauntlets, etc. Treat as the Natural Weapons Edge."
+    },
+    {
+      "id": "weightless",
+      "name": "Weightless",
+      "points": 3,
+      "text": "Armour has negligible Bulk (—) (magic only)."
+    },
+    {
+      "id": "crude",
+      "name": "Crude",
+      "points": 2,
+      "text": "Reduce the armour's Purchase Tier by 2."
+    },
+    {
+      "id": "full-environmental",
+      "name": "Full Environmental",
+      "points": 2,
+      "text": "+2 bonus to resist all negative environmental effects (magic or mana-tech only)."
+    },
+    {
+      "id": "mask",
+      "name": "Mask",
+      "points": 2,
+      "text": "Covers head and face, you don't need a separate helmet (super only)."
+    },
+    {
+      "id": "heavily-reinforced",
+      "name": "Heavily Reinforced",
+      "points": 2,
+      "text": "+2 Armour, but bypassed with a raise on the attack roll."
+    },
+    {
+      "id": "high-resilience",
+      "name": "High Resilience",
+      "points": 2,
+      "text": "Base Armour 3."
+    },
+    {
+      "id": "impenetrable",
+      "name": "Impenetrable",
+      "points": 2,
+      "text": "Negates up to 4 AP from Protection damage type (Protection only)."
+    },
+    {
+      "id": "medium-ablative",
+      "name": "Medium Ablative",
+      "points": 2,
+      "text": "Provides 2 points of ablative absorption (base Armour 2 or higher)."
+    },
+    {
+      "id": "medium-protection",
+      "name": "Medium Protection",
+      "points": 2,
+      "text": "+2 Armour vs. one damage type (magic or mana-tech only)."
+    },
+    {
+      "id": "rigid",
+      "name": "Rigid",
+      "points": 2,
+      "text": "Classified as rigid for AP, and grants the wearer Hardy (not Clothing or Soft)."
+    },
+    {
+      "id": "very-light",
+      "name": "Very Light",
+      "points": 2,
+      "text": "Armour has 1 Bulk."
+    },
+    {
+      "id": "cheap",
+      "name": "Cheap",
+      "points": 1,
+      "text": "Reduce the armour's Purchase Tier by 1."
+    },
+    {
+      "id": "comfortable",
+      "name": "Comfortable",
+      "points": 1,
+      "text": "The armour can be slept in without penalty (not Uncomfortable)."
+    },
+    {
+      "id": "concealable",
+      "name": "Concealable",
+      "points": 1,
+      "text": "Can be worn inconspicuously (possibly under heavy clothing)."
+    },
+    {
+      "id": "environmental",
+      "name": "Environmental",
+      "points": 1,
+      "text": "+2 bonus to resist one negative environmental effect (heat, cold, etc.)."
+    },
+    {
+      "id": "full-absorption",
+      "name": "Full Absorption",
+      "points": 1,
+      "text": "May absorb multiple wounds from a single blow (Ablative only)."
+    },
+    {
+      "id": "fast-don",
+      "name": "Fast Don",
+      "points": 1,
+      "text": "May be donned or doffed as a normal action with a successful Agility roll."
+    },
+    {
+      "id": "leggings",
+      "name": "Leggings",
+      "points": 1,
+      "text": "Covers and protects the legs."
+    },
+    {
+      "id": "light",
+      "name": "Light",
+      "points": 1,
+      "text": "Armour has 2 Bulk."
+    },
+    {
+      "id": "light-ablative",
+      "name": "Light Ablative",
+      "points": 1,
+      "text": "Provides 1 point of ablative absorption (base Armour 1 or higher)."
+    },
+    {
+      "id": "low-protection",
+      "name": "Low Protection",
+      "points": 1,
+      "text": "+1 Armour vs. one damage type (magic or mana-tech only)."
+    },
+    {
+      "id": "reinforced",
+      "name": "Reinforced",
+      "points": 1,
+      "text": "+1 Armour, but bypassed with a raise on the attack roll."
+    },
+    {
+      "id": "sealed",
+      "name": "Sealed",
+      "points": 1,
+      "text": "Protects against Area-Effect weapons (magic or mana-tech only)."
+    },
+    {
+      "id": "sleeves",
+      "name": "Sleeves",
+      "points": 1,
+      "text": "Covers and protects the arms."
+    },
+    {
+      "id": "clothing",
+      "name": "Clothing",
+      "points": -4,
+      "text": "Base Armour 0 (not Rigid)."
+    },
+    {
+      "id": "bulky",
+      "name": "Bulky",
+      "points": -3,
+      "text": "−1 Parry while wearing this armour."
+    },
+    {
+      "id": "extremely-heavy",
+      "name": "Extremely Heavy",
+      "points": -3,
+      "text": "Armour has 6 Bulk."
+    },
+    {
+      "id": "low-resilience",
+      "name": "Low Resilience",
+      "points": -2,
+      "text": "Base Armour 1."
+    },
+    {
+      "id": "major-hindrance",
+      "name": "Major Hindrance",
+      "points": -2,
+      "text": "Wearing this armour gives you a Major Hindrance (magic only)."
+    },
+    {
+      "id": "masterwork",
+      "name": "Masterwork",
+      "points": -2,
+      "text": "Increase the armour's Purchase Tier by 2."
+    },
+    {
+      "id": "very-awkward",
+      "name": "Very Awkward",
+      "points": -2,
+      "text": "Half Pace, cannot run, and standing from prone costs 3\" instead of 2\"."
+    },
+    {
+      "id": "very-heavy",
+      "name": "Very Heavy",
+      "points": -2,
+      "text": "Armour has 5 Bulk."
+    },
+    {
+      "id": "awkward",
+      "name": "Awkward",
+      "points": -1,
+      "text": "−1 Pace, and standing up from Prone costs 3\" instead of 2\"."
+    },
+    {
+      "id": "expensive",
+      "name": "Expensive",
+      "points": -1,
+      "text": "Increase the armour's Purchase Tier by 1."
+    },
+    {
+      "id": "heavy",
+      "name": "Heavy",
+      "points": -1,
+      "text": "Armour has 4 Bulk."
+    },
+    {
+      "id": "minor-hindrance",
+      "name": "Minor Hindrance",
+      "points": -1,
+      "text": "Wearing this armour gives you a Minor Hindrance (magic only)."
+    },
+    {
+      "id": "obvious",
+      "name": "Obvious",
+      "points": -1,
+      "text": "Highly conspicuous, noisy and easy to spot, −2 to Stealth rolls."
+    },
+    {
+      "id": "slow-don",
+      "name": "Slow Don",
+      "points": -1,
+      "text": "Several minutes to don the armour, Dramatic Task to doff in emergencies."
+    },
+    {
+      "id": "soft",
+      "name": "Soft",
+      "points": -1,
+      "text": "Fabric or hide, considered flammable. Bulk is doubled when wet (not Rigid)."
+    },
+    {
+      "id": "uncomfortable",
+      "name": "Uncomfortable",
+      "points": -1,
+      "text": "Roll vs. Bumps and Bruises after any scene where you rolled snake eyes."
+    }
+  ],
+  "helmet": [
+    {
+      "id": "extreme-resilience",
+      "name": "Extreme Resilience",
+      "points": 4,
+      "text": "Base Armour 4 (magic or mana-tech only)."
+    },
+    {
+      "id": "crude",
+      "name": "Crude",
+      "points": 2,
+      "text": "Reduce the helmet's Purchase Tier by 2."
+    },
+    {
+      "id": "heavily-reinforced",
+      "name": "Heavily Reinforced",
+      "points": 2,
+      "text": "+2 Armour, but bypassed with a raise on the attack roll."
+    },
+    {
+      "id": "high-resilience",
+      "name": "High Resilience",
+      "points": 2,
+      "text": "Base Armour 3."
+    },
+    {
+      "id": "impenetrable",
+      "name": "Impenetrable",
+      "points": 2,
+      "text": "Negates up to 4 AP from Protection damage type (Protection only)."
+    },
+    {
+      "id": "medium-protection",
+      "name": "Medium Protection",
+      "points": 2,
+      "text": "+2 Armour vs. one damage type (modern or mana-tech only)."
+    },
+    {
+      "id": "very-light",
+      "name": "Very Light",
+      "points": 2,
+      "text": "Helmet has L Bulk."
+    },
+    {
+      "id": "cheap",
+      "name": "Cheap",
+      "points": 1,
+      "text": "Reduce the helmet's Purchase Tier by 1."
+    },
+    {
+      "id": "flexible",
+      "name": "Flexible",
+      "points": 1,
+      "text": "This helmet is no longer considered rigid for AP purposes."
+    },
+    {
+      "id": "light",
+      "name": "Light",
+      "points": 1,
+      "text": "Helmet has 1 Bulk."
+    },
+    {
+      "id": "low-protection",
+      "name": "Low Protection",
+      "points": 1,
+      "text": "+1 Armour vs. one damage type (magic or mana-tech only)."
+    },
+    {
+      "id": "reinforced",
+      "name": "Reinforced",
+      "points": 1,
+      "text": "+1 Armour, but bypassed with a raise on the attack roll."
+    },
+    {
+      "id": "visor",
+      "name": "Visor",
+      "points": 1,
+      "text": "You can raise or lower the visor as a free action to unprotect your face (not Open)."
+    },
+    {
+      "id": "sealed",
+      "name": "Sealed",
+      "points": 1,
+      "text": "Protects against Area-Effect weapons (magic or mana-tech only)."
+    },
+    {
+      "id": "clothing",
+      "name": "Clothing",
+      "points": -4,
+      "text": "Base Armour 0. This helmet is no longer considered rigid for AP purposes."
+    },
+    {
+      "id": "bulky",
+      "name": "Bulky",
+      "points": -3,
+      "text": "−1 Parry while wearing this helmet."
+    },
+    {
+      "id": "low-resilience",
+      "name": "Low Resilience",
+      "points": -2,
+      "text": "Base Armour 1."
+    },
+    {
+      "id": "masterwork",
+      "name": "Masterwork",
+      "points": -2,
+      "text": "Increase the helmet's Purchase Tier by 2."
+    },
+    {
+      "id": "expensive",
+      "name": "Expensive",
+      "points": -1,
+      "text": "Increase the helmet's Purchase Tier by 1."
+    },
+    {
+      "id": "heavy",
+      "name": "Heavy",
+      "points": -1,
+      "text": "Helmet has 3 Bulk."
+    },
+    {
+      "id": "muffled",
+      "name": "Muffled",
+      "points": -1,
+      "text": "Difficult to hear through, −2 to hearing-based Notice rolls while worn."
+    },
+    {
+      "id": "open",
+      "name": "Open",
+      "points": -1,
+      "text": "No face protection, only 50% chance of protecting against a headshot (not Visor). The helmet doesn't impose the usual penalty to sight-based Notice rolls."
+    }
+  ],
+  "shield": [
+    {
+      "id": "strong-defence",
+      "name": "Strong Defence",
+      "points": 3,
+      "text": "Increase the shield's Parry bonus to +2 (not Weak Defence)."
+    },
+    {
+      "id": "indestructible",
+      "name": "Indestructible",
+      "points": 3,
+      "text": "Shield has infinite Toughness and cannot be damaged (magic only)."
+    },
+    {
+      "id": "mystic-edge",
+      "name": "Mystic Edge",
+      "points": 3,
+      "text": "Gain one specific Edge when wielding this shield (magic only)."
+    },
+    {
+      "id": "crude",
+      "name": "Crude",
+      "points": 2,
+      "text": "Reduce the shield's Purchase Tier by 2."
+    },
+    {
+      "id": "deploy-shield",
+      "name": "Deploy Shield",
+      "points": 2,
+      "text": "The shield may be deployed or recovered as an action. When deployed, up to two characters may benefit from its Cover without having to hold it (Large Shield only)."
+    },
+    {
+      "id": "high-damage",
+      "name": "High Damage",
+      "points": 2,
+      "text": "+1 step to the shield's melee damage die (d4 becomes d6)."
+    },
+    {
+      "id": "high-penetration",
+      "name": "High Penetration",
+      "points": 2,
+      "text": "Shield has AP 2 when used to attack (doesn't stack with other AP)."
+    },
+    {
+      "id": "large-shield",
+      "name": "Large Shield",
+      "points": 2,
+      "text": "Provides Medium Cover, or Heavy Cover when crouching or prone behind it. Has 2 Bulk and automatically gains Carried."
+    },
+    {
+      "id": "very-high-raise-die",
+      "name": "Very High Raise Die",
+      "points": 2,
+      "text": "+2 steps to the extra damage die the shield gains on a raise."
+    },
+    {
+      "id": "very-tough",
+      "name": "Very Tough",
+      "points": 2,
+      "text": "Toughness 15, Shield Armour 6, three wound levels, wielder may Soak damage inflicted upon the shield with a Fighting roll."
+    },
+    {
+      "id": "balanced",
+      "name": "Balanced",
+      "points": 1,
+      "text": "Reduce the shield's Minimum Strength by one die step, to a minimum of d4 (not Demanding)."
+    },
+    {
+      "id": "brace-and-guard",
+      "name": "Brace and Guard",
+      "points": 1,
+      "text": "As an action, gain +2 to Agility rolls made to evade area effects, but reduce Pace by 1 until the start of the wielder's next turn (not No Cover)."
+    },
+    {
+      "id": "cheap",
+      "name": "Cheap",
+      "points": 1,
+      "text": "Reduce the shield's Purchase Tier by 1."
+    },
+    {
+      "id": "elemental",
+      "name": "Elemental",
+      "points": 1,
+      "text": "Shield has one of the Elemental Abilities described in Making Weapons."
+    },
+    {
+      "id": "high-raise-die",
+      "name": "High Raise Die",
+      "points": 1,
+      "text": "+1 step to the extra damage die the shield gains on a raise."
+    },
+    {
+      "id": "light",
+      "name": "Light",
+      "points": 1,
+      "text": "Reduce the shield's Bulk by one step (see Shield Bulk below)."
+    },
+    {
+      "id": "medium-shield",
+      "name": "Medium Shield",
+      "points": 1,
+      "text": "Provides Light Cover, or Medium Cover when crouching or prone behind it. Automatically gains Unwieldy."
+    },
+    {
+      "id": "optionally-nonlethal",
+      "name": "Optionally Nonlethal",
+      "points": 1,
+      "text": "Shield may inflict lethal or nonlethal damage without the usual penalty for nonlethal attacks."
+    },
+    {
+      "id": "penetrating",
+      "name": "Penetrating",
+      "points": 1,
+      "text": "Shield has AP 1 when used to attack (doesn't stack with other AP)."
+    },
+    {
+      "id": "shutter-reflex",
+      "name": "Shutter Reflex",
+      "points": 1,
+      "text": "Once per round, gain +2 to resist an effect that impairs vision through exposure to bright light by reflexively closing the shield's viewport (requires a viewport)."
+    },
+    {
+      "id": "tough",
+      "name": "Tough",
+      "points": 1,
+      "text": "Toughness 12, Shield Armour 5, also has three wound levels the same as a Wild Card."
+    },
+    {
+      "id": "no-raise-die",
+      "name": "No Raise Die",
+      "points": -4,
+      "text": "This shield doesn't inflict any additional damage on a raise."
+    },
+    {
+      "id": "weak-defence",
+      "name": "Weak Defence",
+      "points": -3,
+      "text": "The shield provides no Parry bonus (not Strong Defence or No Cover)."
+    },
+    {
+      "id": "major-hindrance",
+      "name": "Major Hindrance",
+      "points": -2,
+      "text": "Wielding this shield gives you a Major Hindrance (magic only)."
+    },
+    {
+      "id": "masterwork",
+      "name": "Masterwork",
+      "points": -2,
+      "text": "Increase the shield's Purchase Tier by 2."
+    },
+    {
+      "id": "no-cover",
+      "name": "No Cover",
+      "points": -2,
+      "text": "The shield provides no Cover against ranged attacks (Small Shield only, not Weak Defence)."
+    },
+    {
+      "id": "very-fragile",
+      "name": "Very Fragile",
+      "points": -2,
+      "text": "Toughness 5, Shield Armour 2, automatically breaks if you roll 1 on the Fighting die when attacking with the shield."
+    },
+    {
+      "id": "very-heavy",
+      "name": "Very Heavy",
+      "points": -2,
+      "text": "Increase the shield's Bulk by two steps (not Light or Heavy)."
+    },
+    {
+      "id": "cumbersome",
+      "name": "Cumbersome",
+      "points": -1,
+      "text": "Reduce the wielder's Pace by 1 while holding this shield."
+    },
+    {
+      "id": "demanding",
+      "name": "Demanding",
+      "points": -1,
+      "text": "Increase the shield's Minimum Strength by one die step, to a maximum of d12 (not Balanced)."
+    },
+    {
+      "id": "expensive",
+      "name": "Expensive",
+      "points": -1,
+      "text": "Increase the shield's Purchase Tier by 1."
+    },
+    {
+      "id": "fragile",
+      "name": "Fragile",
+      "points": -1,
+      "text": "Toughness 8, Shield Armour 3, automatically breaks if you roll a Critical Failure when attacking with the shield."
+    },
+    {
+      "id": "heavy",
+      "name": "Heavy",
+      "points": -1,
+      "text": "Increase the shield's Bulk by one step (not Light or Very Heavy)."
+    },
+    {
+      "id": "low-penetration",
+      "name": "Low Penetration",
+      "points": -1,
+      "text": "Shield has AP −1 when used to attack (i.e., −1 damage vs. an armoured opponent)."
+    },
+    {
+      "id": "low-raise-die",
+      "name": "Low Raise Die",
+      "points": -1,
+      "text": "−1 step to the extra damage die the shield gains on a raise."
+    },
+    {
+      "id": "minor-hindrance",
+      "name": "Minor Hindrance",
+      "points": -1,
+      "text": "Wielding this shield gives you a Minor Hindrance (magic only)."
+    },
+    {
+      "id": "uncomfortable",
+      "name": "Uncomfortable",
+      "points": -1,
+      "text": "Roll vs. Bumps and Bruises after any scene where you rolled a Critical Failure while using the shield."
+    }
+  ],
+  "handed": [
+    {
+      "id": "bastard",
+      "name": "Bastard",
+      "points": 0,
+      "text": "Considered one-handed, but gains +1 die step to damage if used two-handed."
+    },
+    {
+      "id": "burst",
+      "name": "Burst",
+      "points": 0,
+      "text": "Gain Multishot, or upgrade Multishot to Three Round Burst (Automatic only)."
+    },
+    {
+      "id": "damage",
+      "name": "Damage",
+      "points": 0,
+      "text": "+2 steps to this weapon's melee damage die, to a maximum of d12."
+    },
+    {
+      "id": "polearm",
+      "name": "Polearm",
+      "points": 0,
+      "text": "The weapon gains +1\" melee reach."
+    },
+    {
+      "id": "power",
+      "name": "Power",
+      "points": 0,
+      "text": "Increase both ranged damage dice by 1 step (e.g., 2d6 to 2d8) (gunpowder only, not Spread)."
+    },
+    {
+      "id": "range",
+      "name": "Range",
+      "points": 0,
+      "text": "Triple the base range, or quadruple if the weapon also has Accuracy (missile only)."
+    },
+    {
+      "id": "spread",
+      "name": "Spread",
+      "points": 0,
+      "text": "Range-based damage (1–3dX, d4s/d6s only), 1–2 hits bystanders (Multishot only)."
+    },
+    {
+      "id": "very-heavy",
+      "name": "Very Heavy",
+      "points": 0,
+      "text": "Weapon has 3 Bulk (not Light or Heavy)."
+    }
+  ],
+  "elemental": [
+    {
+      "id": "cold",
+      "name": "Cold",
+      "points": 0,
+      "text": "Targets hit by the weapon must make a Vigour roll or suffer a level of Fatigue from cold (magic only)."
+    },
+    {
+      "id": "corrosive",
+      "name": "Corrosive",
+      "points": 0,
+      "text": "Targets damaged by the weapon suffer an additional d4 damage on the following round (magic only)."
+    },
+    {
+      "id": "electrifying",
+      "name": "Electrifying",
+      "points": 0,
+      "text": "AP 2 vs. metal armour (doesn't stack with other AP) (magic only)."
+    },
+    {
+      "id": "flaming",
+      "name": "Flaming",
+      "points": 0,
+      "text": "Provides illumination. Flammable targets may catch on fire."
+    }
+  ]
+}

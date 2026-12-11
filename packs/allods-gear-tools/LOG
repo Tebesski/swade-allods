@@ -1,0 +1,5 @@
+2026/11/27-16:34:01.478 398c Delete type=3 #1
+2026/11/27-16:34:01.479 b90 Level-0 table #5: started
+2026/11/27-16:34:01.481 b90 Level-0 table #5: 694 bytes OK
+2026/11/27-16:34:01.482 b90 Delete type=0 #3
+2026/11/27-16:34:01.482 b90 Manual compaction at level-0 from '!' @ 72057594037927935 : 1 .. '~' @ 0 : 0; will stop at (end)
