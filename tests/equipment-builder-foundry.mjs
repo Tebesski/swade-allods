@@ -1,5 +1,6 @@
 // Run against an isolated templates-qa world with SWADE Allods and its dependencies active.
 import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
 import {createRequire} from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -79,7 +80,7 @@ try {
   await app.waitFor({state:"hidden"});
   const result = await page.evaluate(()=>{
     const world = game.items.getName("QA Imperial Harness");
-    const tokens = canvas.tokens.placeables;
+    const tokens = [...canvas.tokens.placeables].sort((a,b)=>a.document.x-b.document.x);
     const copies = tokens.map(token=>token.actor.itemTypes.armor.filter(item=>item.name===world.name).map(item=>
       ({armor:item.system.armor,bulk:item.flags["swade-grid-inventory"].item.bulk.value,folder:item.folder?.name ?? null})));
     return {type:world.type,folder:world.folder.name,icon:world.img,flags:world.flags["swade-better-effects"],
@@ -126,6 +127,36 @@ try {
   await app.locator('input[name="query"]').fill("High Damage");
   await app.locator('[data-catalog] [data-id="high-damage"]').click();
   assert.match(await app.locator("[data-summary]").textContent(),/Str\+d8/);
+  await app.getByRole("button",{name:"Details",exact:true}).click();
+  await app.getByLabel("Custom flags").fill("Exported Sabre");
+  await app.getByLabel("World item folder").selectOption({label:"QA Equipment"});
+  await app.getByRole("button",{name:"Armour",exact:true}).click();
+  await app.getByLabel("Item name").fill("Separate Armour Draft");
+  await app.getByRole("button",{name:"Weapon",exact:true}).click();
+  assert.equal(await app.getByLabel("Custom flags").inputValue(),"Exported Sabre");
+  assert.ok(await app.getByLabel("World item folder").inputValue());
+  await app.getByRole("button",{name:"Abilities",exact:true}).click();
+  assert.equal(await search.inputValue(),"High Damage");
+  assert.equal(await priceFilter.inputValue(),"benefit");
+  await page.evaluate(()=>canvas.tokens.releaseAll());
+  const downloadPromise = page.waitForEvent("download");
+  await app.getByRole("button",{name:"Export",exact:true}).click();
+  const download = await downloadPromise;
+  assert.match(download.suggestedFilename(),/^fvtt-Item-qa-custom-sabre.*\.json$/i);
+  const exported = JSON.parse(await readFile(await download.path(),"utf8"));
+  const verified = await page.evaluate(source=>{
+    const item = new CONFIG.Item.documentClass(source);
+    item.validate({strict:true});
+    return {type:item.type,damage:item.system.damage,flags:item.flags["swade-better-effects"].tags,
+      folder:item.folder,existing:Boolean(game.items.getName(item.name))};
+  },exported);
+  assert.deepEqual(verified,{type:"weapon",damage:"@str+d8",flags:["exported-sabre"],folder:null,existing:false});
+  await app.getByRole("button",{name:"Armour",exact:true}).click();
+  assert.equal(await app.getByLabel("Item name").inputValue(),"Separate Armour Draft");
+  await app.getByRole("button",{name:"Weapon",exact:true}).click();
+  await app.getByRole("button",{name:"Details",exact:true}).click();
+  await app.getByLabel("World item folder").selectOption("");
+  console.log("PASS independent tab drafts and a portable Foundry item export without creating an item");
   await app.getByRole("button",{name:"Create item",exact:true}).click();
   await app.waitFor({state:"hidden"});
   assert.deepEqual(await page.evaluate(()=>{

@@ -8,8 +8,8 @@ const browser = await chromium.launch({headless:true,executablePath:process.env.
 const page = await browser.newPage({viewport:{width:1400,height:950}});
 const ID = "swade-allods";
 const POWERS = "swade-better-powers";
-const expected = {rules:14,backgrounds:21,powers:62,edges:130,hindrances:51,ancestries:11,mutations:68,
-  effects:89,actions:4,skills:29,macros:20,gear:183,"gear-tools":2,"equipment-tools":1,"weapon-accessories":2};
+const expected = {rules:14,backgrounds:21,powers:66,edges:130,hindrances:51,ancestries:11,mutations:68,
+  effects:89,actions:4,skills:29,macros:20,gear:185,"gear-tools":2,"equipment-tools":1,"weapon-accessories":2};
 const errors = [];
 page.on("pageerror",error=>errors.push(error.stack));
 page.on("console",msg=>{ if (msg.type()==="error" && msg.text().includes(ID)) errors.push(msg.text()); });
@@ -62,13 +62,83 @@ try {
   assert.equal(equipment,58);
   assert.deepEqual(otherCounts,expected);
   console.log("PASS all compendiums, document schemas and local UUID links");
+  const profiles = await page.evaluate(async()=>{
+    const qa = allodsQA, pack = game.packs.get("swade-allods.powers");
+    const powers = game.modules.get("swade-better-powers").api;
+    const {projectCastTemplates,resolveCastOptions} = await import("/modules/swade-better-templates/scripts/variants.mjs");
+    const templates = game.modules.get("swade-better-templates").api;
+    const {lingeringFormula} = await import("/modules/swade-allods/scripts/power-modifier-runtime.mjs");
+    const original = await pack.getDocument("653a967d72b3689d");
+    qa.boltActor = await Actor.create({name:"Allods QA Power Caster",type:"character",system:{powerPoints:{Test:{value:20,max:20}}},flags:{
+      "swade-better-powers":{spellcastingEntries:{qa:{name:"Test",arcane:"Test",trait:"Test Casting",noPowerPoints:false}}}
+    }});
+    qa.actors.push(qa.boltActor);
+    qa.boltSkill = await Item.create({name:"Test Casting",type:"skill",system:{attribute:"smarts",die:{sides:8}}},{parent:qa.boltActor});
+    [qa.bolt] = await qa.boltActor.createEmbeddedDocuments("Item",[{...original.toObject(),system:{...original.system.toObject(),
+      arcane:"Test",actions:{trait:"Test Casting"}}}]);
+    const before = powers.getModifiers(qa.bolt).map(row=>row.id);
+    await Item.create({name:"Epic Mastery",type:"edge"},{parent:qa.boltActor});
+    const bolt = powers.getModifiers(qa.bolt);
+    const blast = templates.readCastAutomation(qa.docs.powers.find(item=>item.name==="Blast"));
+    const large = projectCastTemplates(blast,{modifierOptions:{"allods-blast-area":"large"},raise:0,modifiers:["allods-blast-area"]})[0]?.shape.key;
+    const blastRange = resolveCastOptions(blast,{baseShape:"medium",modifierOptions:{"allods-range":"3"},modifiers:["allods-range"]}).automation.placementRange.max;
+    const protection = qa.docs.powers.find(item=>item.name==="Arcane Protection");
+    const greater = powers.getModifiers(protection).find(entry=>entry.id==="allods-greater-arcane-protection");
+    const source = {flags:{"swade-better-powers":{arcaneProtection:4}}};
+    Hooks.callAll("swadeBetterPowersAdjustArcaneProtection",protection,{modifierOptions:{[greater.id]:"greater"}},source);
+    const [glow] = await powers.prepareCombatModifierEffects(qa.bolt,"allods-glow-shroud:glow",game.user);
+    const [hinder] = await powers.prepareCombatModifierEffects(qa.bolt,"allods-pace:hinder",game.user);
+    qa.powerCombat = await Combat.create({active:true});
+    const [combatant] = await qa.powerCombat.createEmbeddedDocuments("Combatant",[{actorId:qa.boltActor.id}]);
+    await qa.powerCombat.update({round:1,turn:0},{turnEvents:false});
+    const [hindered] = await qa.boltActor.createEmbeddedDocuments("ActiveEffect",[hinder]);
+    const timing = [hindered.duration.units,hindered.duration.expiry,hindered.start.combatant===combatant.id];
+    await hindered.delete();
+    await qa.powerCombat.delete();
+    return {before:before.includes("allods-rof"),rof:bolt.find(entry=>entry.id==="allods-rof")?.options[0].cost,
+      more:bolt.find(entry=>entry.id==="allods-additional-targets")?.options[1].cost,large,blastRange,lingering:lingeringFormula("2d6"),
+      greaterWard:source.flags["swade-better-powers"].arcaneProtection,
+      glow:glow?.system.changes.map(change=>change.key),hinder:hinder?.system.changes[0].value,timing};
+  });
+  assert.deepEqual(profiles,{before:false,rof:2,more:4,large:"large",blastRange:"@sma * 6",lingering:"2d4x",greaterWard:6,
+    glow:["token.light","@Skill{Stealth}[system.die.modifier]","sbe.targetRoll.targetAttack"],hinder:"-2",timing:["turns","turnEnd",true]});
+  await page.evaluate(()=>{allodsQA.boltRoll = allodsQA.boltActor.rollSkill(allodsQA.boltSkill.id,{item:allodsQA.bolt});});
+  const casting = page.locator("form.swade.roll-dialog");
+  for (const [modifier,option] of [["allods-damage","greater"],["allods-ap","4"],["allods-rof","2"],["allods-range","2"]]) {
+    await casting.locator(".sbs-power-presets .toggle-list").click();
+    await casting.locator(`button[data-modifier-id="${modifier}"][data-option-id="${option}"]`).click();
+  }
+  const prepared = await page.evaluate(()=>{
+    const app = [...foundry.applications.instances.values()].find(app=>app.rendered && app.ctx?.item===allodsQA.bolt);
+    const cast = app.ctx.roll.terms[0].options.sbpPowerCast;
+    return {pp:app.sbsCastingTotal,dice:app.ctx.roll.terms[0].rolls.length,rof:cast.rateOfFire,range:cast.maximumRange};
+  });
+  assert.deepEqual(prepared,{pp:10,dice:3,rof:2,range:16});
+  await page.evaluate(()=>{allodsQA.rng=CONFIG.Dice.randomUniform; CONFIG.Dice.randomUniform=()=>0.4;});
+  await casting.locator('button[type="submit"]').first().click();
+  const projection = await page.evaluate(async()=>{
+    const qa = allodsQA;
+    try {
+      const roll = await qa.boltRoll;
+      const message = game.messages.get(roll.messageId ?? roll.options.messageId);
+      const api = game.modules.get("swade-better-powers").api;
+      const projected = api.getPowerDamageOptions(message);
+      const cast = api.getCastContext(message);
+      return {formula:projected.formula,ap:projected.options.ap,heavy:projected.options.isHeavyWeapon,
+        rate:cast.rateOfFire,successes:cast.successes,total:roll.total,rolled:roll.terms[0].rolls.map(die=>die.total),selected:cast.modifierOptions};
+    } finally {CONFIG.Dice.randomUniform=qa.rng;}
+  });
+  assert.match(projection.formula,/2d6.*2d6/,JSON.stringify(projection));
+  assert.deepEqual([projection.ap,projection.heavy,projection.rate,projection.successes],[4,true,2,1]);
+  await page.waitForFunction(()=>allodsQA.boltActor.system.powerPoints.Test.value===10);
+  console.log("PASS Bolt modifier costs, Epic gating, RoF, range, AP, Heavy damage, paid PP, and Blast templates");
   const initial = await page.evaluate(async ({ID,POWERS})=>{
     const qa = allodsQA;
     qa.document = (type,name)=>qa.docs[type].find(doc=>doc.name===name);
     qa.add = async (actor,type,name)=>(await actor.createEmbeddedDocuments("Item",[qa.document(type,name).toObject()]))[0];
     qa.medic = await Actor.create({name:"Allods QA Medic",type:"character"});
     qa.patient = await Actor.create({name:"Allods QA Patient",type:"character",system:{wounds:{value:3}}});
-    qa.actors = [qa.medic,qa.patient];
+    qa.actors.push(qa.medic,qa.patient);
     await qa.add(qa.medic,"backgrounds","Intuitive Biokinesis");
     await qa.add(qa.medic,"backgrounds","Applied Wizardry");
     await qa.add(qa.medic,"backgrounds","Academic Biokinesis");
@@ -358,6 +428,7 @@ try {
     if (globalThis.game?.world?.id!=="templates-qa") return;
     const qa = globalThis.allodsQA;
     if (game.combats.has(qa?.combat?.id)) await qa.combat.delete();
+    if (game.combats.has(qa?.powerCombat?.id)) await qa.powerCombat.delete();
     const messages = game.messages.filter(message=>/QA Faith's Favoured|QA Fetish Casting/.test(message.flavor)).map(message=>message.id);
     if (messages.length) await ChatMessage.deleteDocuments(messages);
     for (const actor of qa?.actors ?? []) await actor.delete();

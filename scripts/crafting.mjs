@@ -78,11 +78,15 @@ async function objectIntegrity(item) {
   const data = await form("Object Damage or Restoration",`<p>Enter the total from a damage roll without Aces or a raise damage die. A damage raise is four above Hardness.</p>
     ${opt("action","Action",[["damage","Apply damage"],["restore","Restore Integrity"]])}${input("amount","Damage total or restored Integrity",0)}`);
   if (!data) return;
+  return changeIntegrity(item,Number(data.get("amount")),{restore:data.get("action")==="restore"});
+}
+
+export async function changeIntegrity(item,amount,{restore=false,hardnessMultiplier=1}={}) {
   await serial(item.uuid,async()=>{
     const state = flag(item,"integrity");
     if (!state) return;
-    const amount = Number(data.get("amount"));
-    const delta = data.get("action")==="restore"?amount:amount<state.hardness?0:amount>=state.hardness+4?-2:-1;
+    const hardness = state.hardness*hardnessMultiplier;
+    const delta = restore?amount:amount<hardness?0:amount>=hardness+4?-2:-1;
     await saveIntegrity(item,{...state,value:Math.max(0,Math.min(state.max,state.value+delta))});
   });
 }

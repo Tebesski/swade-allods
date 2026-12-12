@@ -12,6 +12,7 @@ import {configureFetish, installSettingAutomation, resolveMirrorImage, useItemRu
 import {installMindRidingRecovery, manageForceField, mindRidingInjury} from "./power-follow-ups.mjs";
 import {crafting, installObjectIntegrity} from "./crafting.mjs";
 import {installAugments} from "./augment.mjs";
+import {installPowerModifiers} from "./power-modifier-runtime.mjs";
 
 Hooks.once("init",installCharacterHooks);
 Hooks.once("ready",()=>{
@@ -28,6 +29,7 @@ Hooks.once("setup",()=>{
   installMindRidingRecovery();
   installObjectIntegrity();
   installAugments();
+  installPowerModifiers();
   game.modules.get(ID).api = Object.freeze({applyEffect, arcaneCheck, desperateAttack, dumbLuck, enableBulk,
     configureFetish, crafting, expose, hasGearControls, heal, manaCheck, manaDamage, openEquipmentBuilder, openGearControls, relief,
     manageForceField, mindRidingInjury, report, resolveMirrorImage, restore, toggleManaPower, touchDelivery, useItemRule});

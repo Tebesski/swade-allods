@@ -176,7 +176,7 @@ class EquipmentBuilder extends HandlebarsApplicationMixin(ApplicationV2) {
     position:{width:980,height:790},
     actions:{
       chooseKind(_event,button){ this.changeKind(button.dataset.kind); },
-      chooseView(_event,button){ this.view=button.dataset.view; this.replacePanel({reset:true}); },
+      chooseView(_event,button){ this.changeView(button.dataset.view); },
       chooseIcon(_event,button){ this.setIcon(button.dataset.path); },
       browseIcon(){ this.browseIcon(); },
       pickFlag(){ this.pickFlag(); },
@@ -190,7 +190,8 @@ class EquipmentBuilder extends HandlebarsApplicationMixin(ApplicationV2) {
       addCustom(){ this.draft.custom.push({name:"",points:0,text:"",magic:false}); this.replacePanel(); },
       removeCustom(_event,button){ this.draft.custom.splice(Number(button.dataset.index),1); this.replacePanel(); },
       create(){ return this.commit(false); },
-      give(){ return this.commit(true); }
+      give(){ return this.commit(true); },
+      exportItem(){ this.exportItem(); }
     }
   };
   static PARTS = {builder:{template:`modules/${ID}/templates/equipment-builder.hbs`}};
@@ -203,6 +204,8 @@ class EquipmentBuilder extends HandlebarsApplicationMixin(ApplicationV2) {
     this.query = "";
     this.filter = "all";
     this.catalogFocus = null;
+    this.kindStates = new Map();
+    this.scrollPositions = new Map();
     this.busy = false;
     this.delivery = null;
   }
@@ -225,12 +228,27 @@ class EquipmentBuilder extends HandlebarsApplicationMixin(ApplicationV2) {
   get recipients() { return this.delivery?.recipients ?? selectedTokens(); }
   find(selector) { return this.element.querySelector(selector); }
 
-  replacePanel({reset=false}={}) {
+  get panelKey() { return `${this.draft.kind}:${this.view}`; }
+
+  rememberScroll() {
+    this.scrollPositions.set(this.panelKey,{
+      top:this.find(".allods-builder-body").scrollTop,catalogTop:this.find("[data-catalog]")?.scrollTop ?? 0
+    });
+  }
+
+  changeView(view) {
+    if (view===this.view) return;
+    this.rememberScroll();
+    this.view = view;
+    this.replacePanel({restore:true});
+  }
+
+  replacePanel({reset=false,restore=false}={}) {
     const {draft,catalog,query,filter,catalogFocus} = this;
     const panel = this.find("[data-panel]");
     const pane = this.find(".allods-builder-body");
-    const top = pane.scrollTop;
-    const catalogTop = this.find("[data-catalog]")?.scrollTop ?? 0;
+    const saved = restore ? this.scrollPositions.get(this.panelKey) ?? {top:0,catalogTop:0}
+      : {top:pane.scrollTop,catalogTop:this.find("[data-catalog]")?.scrollTop ?? 0};
     panel.innerHTML = this.view==="design" ? designFields(draft) :
       this.view==="abilities" ? abilitiesFields(draft,this.plan,catalog,{query,filter,catalogFocus}) : deliveryFields(draft);
     for (const button of this.element.querySelectorAll("[data-view],[data-kind]")) {
@@ -239,21 +257,20 @@ class EquipmentBuilder extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     this.updateCatalog();
     const newCatalog = this.find("[data-catalog]");
-    if (newCatalog && !reset) newCatalog.scrollTop = catalogTop;
-    pane.scrollTop = reset?0:top;
+    if (newCatalog) newCatalog.scrollTop = reset?0:saved.catalogTop;
+    pane.scrollTop = reset?0:saved.top;
     this.updateSidebar();
   }
 
   changeKind(kind) {
     if (this.busy || this.delivery || kind===this.draft.kind) return;
-    const d = this.draft;
-    const keep = ["name","tier","folder","tags","activation","description","notes","luxuryPrice"];
-    this.draft = {...defaultDraft(),...Object.fromEntries(keep.map(key=>[key,d[key]])),kind};
-    if (kind==="accessory" && this.view==="abilities") this.view = "design";
-    this.query = "";
-    this.filter = "all";
-    this.catalogFocus = null;
-    this.replacePanel({reset:true});
+    this.rememberScroll();
+    const {draft,view,query,filter,catalogFocus} = this;
+    this.kindStates.set(draft.kind,{draft,view,query,filter,catalogFocus});
+    Object.assign(this,this.kindStates.get(kind) ?? {
+      draft:{...defaultDraft(),kind},view:"design",query:"",filter:"all",catalogFocus:null
+    });
+    this.replacePanel({restore:true});
   }
 
   edit(input) {
@@ -337,6 +354,7 @@ class EquipmentBuilder extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.busy || this.delivery) return;
     const action = this.plan.issues[issue]?.actions[fix];
     if (!action) return;
+    this.rememberScroll();
     this.view = action.view;
     this.catalogFocus = action.ids ? action : null;
     this.replacePanel({reset:true});
@@ -392,6 +410,7 @@ class EquipmentBuilder extends HandlebarsApplicationMixin(ApplicationV2) {
       </li>`).join("")}</ul>`:"";
     const disabled = this.busy || (!d.name.trim() && !p.accessory) || p.errors.length>0;
     this.find('[data-action="create"]').disabled = disabled || Boolean(this.delivery);
+    this.find('[data-action="exportItem"]').disabled = disabled;
     const give = this.find('[data-action="give"]');
     give.disabled = disabled || !recipients.length || recipients.some(recipient=>recipient.reason);
     give.lastElementChild.textContent = this.delivery ? "Retry remaining copies" : recipients.length ? `Create & give to ${recipients.length}` : "Create & give";
@@ -444,6 +463,23 @@ class EquipmentBuilder extends HandlebarsApplicationMixin(ApplicationV2) {
       ${shared?'<p class="allods-muted">Linked tokens share an inventory. Each selected token adds one copy.</p>':""}`;
   }
 
+  validatedSource() {
+    const plan = this.plan;
+    const source = buildEquipmentSource(this.draft,plan,this.catalog);
+    if (!source.name || plan.errors.length) throw new Error(plan.errors[0] ?? "Enter an item name.");
+    return source;
+  }
+
+  exportItem() {
+    if (this.busy) return;
+    try {
+      const source = this.validatedSource();
+      const item = new CONFIG.Item.documentClass({...source,folder:null});
+      item.validate({strict:true});
+      item.exportToJSON();
+    } catch (error) { report(error); }
+  }
+
   async commit(give) {
     if (this.busy || this.delivery && !give) return;
     this.busy = true;
@@ -454,9 +490,7 @@ class EquipmentBuilder extends HandlebarsApplicationMixin(ApplicationV2) {
       const blocked = recipients.find(recipient=>recipient.reason);
       if (blocked) throw new Error(`${blocked.name} · ${blocked.reason}`);
       if (!this.delivery) {
-        const source = buildEquipmentSource(this.draft,this.plan,this.catalog);
-        const plan = this.plan;
-        if (!source.name || plan.errors.length) throw new Error(plan.errors[0] ?? "Enter an item name.");
+        const source = this.validatedSource();
         if (source.folder && game.folders.get(source.folder)?.type!=="Item") throw new Error("Choose an existing Items folder.");
         const cls = CONFIG.Item.documentClass;
         if (!cls.canUserCreate(game.user)) throw new Error("Creating a world item requires Items creation permission.");
@@ -499,7 +533,7 @@ export async function openEquipmentBuilder() {
     document.head.append(link);
   }
   singleton ??= new EquipmentBuilder(catalog);
-  await singleton.render({force:true});
+  if (!singleton.rendered) await singleton.render({force:true});
   singleton.bringToFront();
   return singleton;
 }

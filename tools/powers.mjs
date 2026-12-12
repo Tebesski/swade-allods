@@ -1,5 +1,6 @@
 import {EFFECTS, POWERS, TEMPLATES, all, any, effectData, has, linked, rollFlag, row, slug} from "../scripts/shared.mjs";
 import {field, html, item, link, packs, raw, requirements, sections, template, uuid} from "./source.mjs";
+import {commonModifiers, protectionModifiers, weaponModifiers, weaponPowers, weaponTemplate} from "../scripts/power-options.mjs";
 
 const healingMacros = {healing:"magical-healing", "accelerated-recovery":"accelerated-recovery"};
 const variableCosts = {
@@ -67,6 +68,9 @@ function modifiers(key, body) {
   if (key==="postcognition") parsed.push({id:"scale",name:"Hours ago",options:Array.from({length:23},(_,i)=>({
     id:String(i+2),label:`${i+2} hours`,cost:i+1
   }))});
+  if (key==="relief") parsed.find(entry=>entry.id==="additional-recipients").options = Array.from({length:10},(_,i)=>({
+    id:String(i+1),label:`${i+1} additional ${i===0?"recipient":"recipients"}`,cost:i+1,changes:[]
+  }));
   return parsed;
 }
 
@@ -177,11 +181,30 @@ export function buildPowers() {
       [POWERS]:{powerModifiers:options,...(powerEffects ? {applyEffects:powerEffects} : {})},
       ...(area ? {[TEMPLATES]:{automation:area}} : {})
     };
+    const localNames = new Set(options.map(option=>slug(option.name)));
+    const profile = {name,type:"power",system:{...stats,swid:key},flags:{...flags,"swade-allods":{resistance:resistance[key]}}};
+    options.push(...commonModifiers(profile).filter(option=>!localNames.has(slug(option.name))));
     item("powers",name,"power",stats,{group,flags,meta:{baseCostText:field(body,"PP"),automation:{cast:true,template:Boolean(area),effects:effectLinks},
       ...(resistance[key] ? {resistance:resistance[key]} : {})}});
     count++;
   }
   if (!count) throw new Error("No powers parsed.");
+  for (const [key,spell] of Object.entries(weaponPowers)) {
+    const {name,rank,pp,range,description,shapes=[]} = spell;
+    const system = {description:html(`${description}\n\nBase damage is 2d6, or 3d6 with a raise. Select eligible upgrades in Better Powers.`),
+      rank,pp,range,duration:"Instant",damage:"2d6",templates:Object.fromEntries(shapes.map(shape=>[shape,true]))};
+    const area = weaponTemplate(key);
+    const flags = {[EFFECTS]:{tags:[`allods-${key}`,"arcane"]},...(area && {[TEMPLATES]:{automation:area}})};
+    const profile = {name,type:"power",system:{...system,swid:key},flags};
+    flags[POWERS] = {powerModifiers:[...weaponModifiers(key),...commonModifiers(profile)]};
+    item("powers",name,"power",system,{group:"Setting Versions of Core Powers",flags,
+      meta:{baseCostText:String(pp),automation:{cast:true,template:Boolean(area),effects:[]}}});
+  }
+  const protection = {description:"<p>Protect a recipient against hostile powers for five rounds. Subtract 2 from hostile casting checks and damage, or 4 on a raise. Choose additional recipients or Greater Arcane Protection through Better Powers.</p>",
+    rank:"Novice",pp:1,range:"Smarts",duration:"5"};
+  item("powers","Arcane Protection","power",protection,{group:"Setting Versions of Core Powers",
+    flags:{[POWERS]:{powerModifiers:[...protectionModifiers("arcane-protection"),...commonModifiers({name:"Arcane Protection",system:protection})]}},
+    meta:{baseCostText:"1",automation:{cast:true,template:false,effects:[]}}});
 
   const schools = sections(text).filter(section=>section.style==="-" &&
     section.index>text.indexOf("# Arcane Schools") && section.index<text.indexOf("# Blood Magic"));

@@ -1,12 +1,13 @@
 # SWADE Allods automation report
 
-Generated from the setting’s authoring sources after a successful pack build. After a partial build, entries outside the selected packs describe the current source.
+Generated from the current authoring sources. The compendium databases were not rebuilt for this report.
 Configured fields show what is present in the generated documents. The rule decisions record how the source rules are handled.
 
 ## Automated and assisted rules
 
 | Rule | Status | Implementation | Source |
 | --- | --- | --- | --- |
+| Armour & Weapon Builder · Drafts and JSON export | automated | The open builder keeps an independent draft for each equipment type and restores the section, catalog filters and scroll positions when switching tabs. Export validates the item and downloads Foundry JSON with its icon, effects and flags. | Armour & Weapon Builder macro |
 | Impede · Difficult Ground and area sizes | automated | Better Templates places a timed Medium region with Difficult Ground. Better Powers and Better Templates expose paid Small and Large variants. | content/Powers.md, Impede |
 | Impede · Selective | assisted | The casting workflow tracks the Selective modifier cost. | content/Powers.md, Impede |
 | Gear · Bulk | automated | Equipment and gear generators set Grid Inventory Bulk for items with stated Bulk values. | content/Armour & Weapon Builder.md |
@@ -31,6 +32,12 @@ Configured fields show what is present in the generated documents. The rule deci
 | Belt of Physical Might, Belt of Physical Perfection, Headband of Mental Prowess and Ring of the Skillful · Chosen trait | assisted | Choose Trait stores a transferable effect on the specific gear item. Lesser and greater variants increase selected attributes by one or two die types. The ring increases the selected skill by +1. Equipping activates the bonus and unequipping withdraws it. | Setting rules.md, Various and Rings |
 | Periapt of Health · Disease immunity | assisted | The equipped periapt uses Better Effects Immunity against damage and effects identified by the disease flag. | Setting rules.md, Periapt of Health |
 | Slippers of Spider Climbing · Wall Walker | assisted | Wearing the slippers applies +4 to Athletics checks tagged spider-climbing. | Setting rules.md, Slippers of Spider Climbing, and SWADE Core Rules, Wall Walker |
+| Bolt · Damage, Greater Bolt, Rate of Fire and additional targets | assisted | The Allods Bolt has 1 PP base cost and 2d6 base damage. Better Powers offers Damage, Greater Bolt, Rate of Fire 2 and the additional-target tiers, with Epic Mastery gating the Epic choices. The native roll dialog adds a second arcane skill die without Recoil while keeping one Wild Die for a Wild Card. Per-shot results feed Better Combat, and Better Powers uses the best individual result when evaluating the cast. Damage and Greater Bolt share one choice and project 3d6 and 4d6 Heavy respectively before a raise. | Powers.lk, New Modifiers; Fantasy Companion v1.1 Alpha local reference, Bolt; Setting rules.md, Staff of Power |
+| Bolt · Disintegrate | assisted | The paid Epic option adds a Vigor request for an Incapacitated creature. Disintegrate Object rolls acing damage with the selected raise and records Object Integrity, doubling Hardness when the GM marks the object enchanted. | Fantasy Companion v1.1 Alpha local reference, Bolt |
+| Blast and Burst · Damage, templates and Push | assisted | Better Powers projects ordinary and Epic damage upgrades. Better Templates applies the selected Blast shape and Range multiplier, or Burst’s Cone and Stream. Placement collects targets. Selective uses the previously declared recipients. Burst’s Push rolls the distance for the confirmed recipient and adjusts the die for Large or greater Size. | Fantasy Companion v1.1 Alpha local reference, Blast and Burst; Powers.lk, New Modifiers |
+| Arcane Protection · Recipients and Greater | automated | Better Powers prices added recipients and gates Greater Arcane Protection behind Epic Mastery. The native roll dialog checks the number of selected recipients. The targeted effect applies 2 or 4 protection normally and 4 or 6 with the Greater modifier. Better Effects uses the highest active ward on applicable hostile casts and damage. | Fantasy Companion v1.1 Alpha local reference, Arcane Protection |
+| Shared Power Modifiers · Costs, effects and damage properties | assisted | Eligible Allods casts use Better Powers choices for Armor Piercing, Heavy Weapon, Range, Glow or Shroud, Hinder or Hurry, Hasty, Selective, Fatigue, Lingering Damage and Change Trapping. The native dialog prices and checks the total, spends it on success or up to 1 PP on failure, and keeps the No PP penalty workflow. Healing and Accelerated Recovery use their own treatment costs. The cast card projects AP and Heavy Weapon, records the changed trapping tag, exposes temporary target effects, caps Fatigue before Incapacitation and schedules approved lingering damage for the recipient’s next turn. | Powers.lk, New Modifiers (the two embedded pages omitted from the Markdown export) |
+| Relief · Additional Recipients | assisted | Better Powers bundles the recipient count at +1 PP each, and the Relief workflow offers the chosen condition removal or Numb effect for each recipient. | Setting rules.md, Relief |
 | Import audit · Coverage and representation | assisted | Compared the export’s named powers, Edges, Hindrances, gear, equipment, backgrounds and skills with the installed packs. Verified stable document IDs; Scope and Weapon Gimble are in the separate accessory pack, and shield damage is a native Bash action. | Setting rules.md, full export |
 
 ## Manual, partial and blocked rules
@@ -59,6 +66,11 @@ Configured fields show what is present in the generated documents. The rule deci
 | Belt of Physical Might, Belt of Physical Perfection, Headband of Mental Prowess and Ring of the Skillful · Chosen trait | assisted | Choose or roll the attribute established at creation or when found before configuring the item. The GM confirms eligibility for custom skills, which Foundry does not universally classify as combat or arcane. | Setting rules.md, Various and Rings |
 | Periapt of Health · Disease immunity | assisted | Tag disease damage or the effect as disease. Untagged hazards and diseases resolved outside Better Effects need a GM ruling. | Setting rules.md, Periapt of Health |
 | Slippers of Spider Climbing · Wall Walker | assisted | The GM identifies eligible surface, confirms vertical or ceiling movement at half Pace, and judges surfaces too slippery for the item. Foundry has no climbing Pace or slippery-surface type in this workflow. | Setting rules.md, Slippers of Spider Climbing, and SWADE Core Rules, Wall Walker |
+| Bolt · Damage, Greater Bolt, Rate of Fire and additional targets | assisted | The Staff of Power documents a 5 PP Bolt with two additional targets. The one-target tier uses the inferred +2 PP per extra target. Confirm the shot assignment when combining extra targets with Rate of Fire. Range and target checks need scene tokens. | Powers.lk, New Modifiers; Fantasy Companion v1.1 Alpha local reference, Bolt; Setting rules.md, Staff of Power |
+| Bolt · Disintegrate | assisted | Confirm which target this Bolt Incapacitated, which shot raised, whether the object is enchanted, and whether a failed Vigor roll turns the creature to dust in the scene. Breaking an object records the result without deleting its document. | Fantasy Companion v1.1 Alpha local reference, Bolt |
+| Blast and Burst · Damage, templates and Push | assisted | The GM confirms affected targets and movement against walls or terrain, and chooses whether a Burst deals nonlethal damage. Changed template geometry comes from the Allods compendium copies. | Fantasy Companion v1.1 Alpha local reference, Blast and Burst; Powers.lk, New Modifiers |
+| Shared Power Modifiers · Costs, effects and damage properties | assisted | The caster or GM confirms that a target was affected before applying a modifier. Declare limited-free-action use, physical trapping interactions, and Selective exceptions for persistent terrain or objects at the table. Glow uses a preset color. For a power whose base damage is a complex expression or has no combat turn, confirm the follow-up damage and timing. Existing Allods-linked core powers receive eligible choices through the native casting integration. | Powers.lk, New Modifiers (the two embedded pages omitted from the Markdown export) |
+| Relief · Additional Recipients | assisted | Confirm affected recipients and whether a condition is sustained by an ongoing effect. | Setting rules.md, Relief |
 | Import audit · Coverage and representation | assisted | Combat Specialty pricing depends on the approved Edge rank. The M.E.C.H. section contains a training gate, with no equipment profile. Source-book overlaps are limited to available references. | Setting rules.md, full export |
 
 ## Existing rule audits
@@ -119,6 +131,9 @@ Configured fields show what is present in the generated documents. The rule deci
 | Conjure Item, Planar Binding, Long-Range Teleportation, Helpful Steps, Glyph, Seal, Gremlins, Weather Manipulation, Astral Projection, Feral Weapon | The GM specifies the constructed item, material, creature, scene destination, hidden condition, installed world document, movement, weather or natural weapon. Foundry cannot infer those choices or grant permissions to move or reveal other documents. |
 | Mend, Rust, Rejuvenation, Healing, Accelerated Recovery, Relief | The linked treatment workflows cover the two healing systems. Decide what material or object qualifies, apply Rust damage without Aces via **Object Integrity**, and resolve Mend against the object or creature. Roll Rejuvenation’s natural healing when its hour elapses. For Relief, confirm that conditions did not come from an ongoing source. |
 | Force Field, Heightened Senses, Mirror Image | Apply the available field and vision markers. Enter the Force Field drain after judging damage, exposure or contact, and remove any region when the field ends. The Force Field heading lists +6 and +8 but describes only +2 and +4 area options. Decide targeting and maintenance for special senses. Mirror Image takes the resolved attack outcome as input. |
+| Bolt, Blast, Burst and Arcane Protection | Choose the paid modifiers in Better Powers before rolling. Target intended recipients before a Selective Blast or Burst, then place the region. Pick the shot when a Rate of Fire cast has several hits. Use the cast card to resolve follow-ups after confirming affected targets. Check Incapacitation before Disintegrate and mark enchanted objects before recording damage. |
+| Shared Power Modifiers | Declare the trapping, spend a limited free action when using Hasty, and apply persistent-area exceptions at the table. The caster decides who qualifies for Glow, Shroud, Hinder, Hurry, Fatigue or Lingering Damage. |
+| Detect/Conceal Arcana and Dispel | Use the source-book compendium versions for base casting. Identification, hidden powers, ongoing enchantment eligibility and anti-magic suppression need table decisions. The available documents cannot reliably identify permanent enchantments, summoned creatures or artifacts. |
 
 ### Equipment and gear that still need a ruling
 
@@ -188,64 +203,68 @@ A document without detected fields may still be handled by setting scripts. Rule
 | powers | Relief | Native power stats, Power modifiers or raises, Better Effects flags |
 | powers | Accelerated Recovery | Native power stats, Additional actions, Power modifiers or raises, Better Effects flags |
 | powers | Aura Sight | Native power stats, Power modifiers or raises, Better Effects flags |
-| powers | Mind Reading | Native power stats, Better Effects flags |
-| powers | Mind Probe | Native power stats, Better Effects flags |
+| powers | Mind Reading | Native power stats, Power modifiers or raises, Better Effects flags |
+| powers | Mind Probe | Native power stats, Power modifiers or raises, Better Effects flags |
 | powers | Telecom | Native power stats, Power modifiers or raises, Better Effects flags |
 | powers | Calm | Native power stats, Power modifiers or raises, Better Effects flags |
 | powers | Ward | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
 | powers | Mind Parry | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
-| powers | Gremlins | Native power stats, Better Effects flags |
-| powers | Psychometry | Native power stats, Better Effects flags |
-| powers | Mental Link | Native power stats, Base or raised power effects, Better Effects flags |
-| powers | Confuse the Mind | Native power stats, Better Effects flags |
-| powers | Mind Shake | Native power stats, Base or raised power effects, Better Effects flags |
-| powers | Mind Riding | Native power stats, Additional actions, Base or raised power effects, Better Effects flags |
-| powers | Mind Swap | Native power stats, Better Effects flags |
-| powers | Paralysis | Native power stats, Base or raised power effects, Better Effects flags |
-| powers | Retribution | Native power stats, Base or raised power effects, Better Effects flags |
-| powers | Time Loop | Native power stats, Better Effects flags |
-| powers | Blessing | Native power stats, Base or raised power effects, Better Effects flags |
-| powers | Repelling Ground | Native power stats, Template placement and region automation, Better Effects flags |
-| powers | Weakening Ground | Native power stats, Base or raised power effects, Template placement and region automation, Better Effects flags |
-| powers | Most Blessed | Native power stats, Base or raised power effects, Better Effects flags |
+| powers | Gremlins | Native power stats, Power modifiers or raises, Better Effects flags |
+| powers | Psychometry | Native power stats, Power modifiers or raises, Better Effects flags |
+| powers | Mental Link | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
+| powers | Confuse the Mind | Native power stats, Power modifiers or raises, Better Effects flags |
+| powers | Mind Shake | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
+| powers | Mind Riding | Native power stats, Additional actions, Power modifiers or raises, Base or raised power effects, Better Effects flags |
+| powers | Mind Swap | Native power stats, Power modifiers or raises, Better Effects flags |
+| powers | Paralysis | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
+| powers | Retribution | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
+| powers | Time Loop | Native power stats, Power modifiers or raises, Better Effects flags |
+| powers | Blessing | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
+| powers | Repelling Ground | Native power stats, Power modifiers or raises, Template placement and region automation, Better Effects flags |
+| powers | Weakening Ground | Native power stats, Power modifiers or raises, Base or raised power effects, Template placement and region automation, Better Effects flags |
+| powers | Most Blessed | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
 | powers | Conjure Item | Native power stats, Power modifiers or raises, Better Effects flags |
-| powers | Planar Binding | Native power stats, Better Effects flags |
+| powers | Planar Binding | Native power stats, Power modifiers or raises, Better Effects flags |
 | powers | Long-Range Teleportation | Native power stats, Power modifiers or raises, Better Effects flags |
 | powers | Sanctuary | Native power stats, Power modifiers or raises, Base or raised power effects, Template placement and region automation, Better Effects flags |
 | powers | Repel | Native power stats, Power modifiers or raises, Base or raised power effects, Template placement and region automation, Better Effects flags |
-| powers | Timestop | Native power stats, Better Effects flags |
-| powers | Helpful Steps | Native power stats, Better Effects flags |
-| powers | Dampen Backlash | Native power stats, Better Effects flags |
-| powers | Grave Speak | Native power stats, Better Effects flags |
+| powers | Timestop | Native power stats, Power modifiers or raises, Better Effects flags |
+| powers | Helpful Steps | Native power stats, Power modifiers or raises, Better Effects flags |
+| powers | Dampen Backlash | Native power stats, Power modifiers or raises, Better Effects flags |
+| powers | Grave Speak | Native power stats, Power modifiers or raises, Better Effects flags |
 | powers | The Evil Eye | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
 | powers | Anger | Native power stats, Power modifiers or raises, Template placement and region automation, Better Effects flags |
-| powers | Feral Weapon | Native power stats, Better Effects flags |
+| powers | Feral Weapon | Native power stats, Power modifiers or raises, Better Effects flags |
 | powers | Attract | Native power stats, Power modifiers or raises, Base or raised power effects, Template placement and region automation, Better Effects flags |
 | powers | Fortune | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
 | powers | Glyph | Native power stats, Power modifiers or raises, Better Effects flags |
 | powers | Impede | Native power stats, Power modifiers or raises, Template placement and region automation, Better Effects flags |
 | powers | Leap | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
-| powers | Locate | Native power stats, Better Effects flags |
+| powers | Locate | Native power stats, Power modifiers or raises, Better Effects flags |
 | powers | Mend | Native power stats, Power modifiers or raises, Better Effects flags |
 | powers | Rejuvenation | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
 | powers | Rust | Native power stats, Power modifiers or raises, Better Effects flags |
-| powers | Seal | Native power stats, Better Effects flags |
+| powers | Seal | Native power stats, Power modifiers or raises, Better Effects flags |
 | powers | Sense Beings | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
 | powers | Shelter | Native power stats, Power modifiers or raises, Base or raised power effects, Template placement and region automation, Better Effects flags |
 | powers | Suggest | Native power stats, Power modifiers or raises, Template placement and region automation, Better Effects flags |
 | powers | Tremor | Native power stats, Power modifiers or raises, Base or raised power effects, Template placement and region automation, Better Effects flags |
-| powers | Weather Manipulation | Native power stats, Better Effects flags |
+| powers | Weather Manipulation | Native power stats, Power modifiers or raises, Better Effects flags |
 | powers | Wilderness Stride | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
-| powers | Drain Life | Native power stats, Base or raised power effects, Better Effects flags |
-| powers | Drink Life | Native power stats, Base or raised power effects, Better Effects flags |
-| powers | Nightmares | Native power stats, Base or raised power effects, Better Effects flags |
-| powers | Seance | Native power stats, Better Effects flags |
+| powers | Drain Life | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
+| powers | Drink Life | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
+| powers | Nightmares | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
+| powers | Seance | Native power stats, Power modifiers or raises, Better Effects flags |
 | powers | Astral Projection | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
 | powers | Postcognition | Native power stats, Power modifiers or raises, Better Effects flags |
-| powers | Precognition | Native power stats, Better Effects flags |
+| powers | Precognition | Native power stats, Power modifiers or raises, Better Effects flags |
 | powers | Force Field | Native power stats, Additional actions, Power modifiers or raises, Base or raised power effects, Template placement and region automation, Better Effects flags |
 | powers | Heightened Senses | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
-| powers | Mirror Image | Native power stats, Base or raised power effects, Better Effects flags |
+| powers | Mirror Image | Native power stats, Power modifiers or raises, Base or raised power effects, Better Effects flags |
+| powers | Bolt | Native power stats, Power modifiers or raises, Better Effects flags |
+| powers | Blast | Native power stats, Power modifiers or raises, Template placement and region automation, Better Effects flags |
+| powers | Burst | Native power stats, Power modifiers or raises, Template placement and region automation, Better Effects flags |
+| powers | Arcane Protection | Native power stats, Power modifiers or raises |
 | edges | Efficient Artisan | None detected |
 | edges | Master Artisan | None detected |
 | edges | Jury-Rigger | None detected |

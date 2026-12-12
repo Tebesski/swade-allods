@@ -19,6 +19,14 @@
   "optionalModules": ["swade-better-combat", "swade-hud"],
   "decisions": [
     {
+      "id": "equipment-builder-draft-export",
+      "rule": "Armour & Weapon Builder · Drafts and JSON export",
+      "status": "automated",
+      "source": "Armour & Weapon Builder macro",
+      "implementation": "The open builder keeps an independent draft for each equipment type and restores the section, catalog filters and scroll positions when switching tabs. Export validates the item and downloads Foundry JSON with its icon, effects and flags.",
+      "reason": "Import the file in the destination world and choose its folder there. Export omits the source world's folder ID. Drafts last for the open builder session."
+    },
+    {
       "id": "impede-region",
       "rule": "Impede · Difficult Ground and area sizes",
       "status": "automated",
@@ -302,6 +310,60 @@
       "implementation": "Wearing the slippers applies +4 to Athletics checks tagged spider-climbing.",
       "reason": "The GM identifies eligible surface, confirms vertical or ceiling movement at half Pace, and judges surfaces too slippery for the item. Foundry has no climbing Pace or slippery-surface type in this workflow.",
       "documents": ["gear.Item.b158504437f96c1c"]
+    },
+    {
+      "id": "allods-bolt-modifiers",
+      "rule": "Bolt · Damage, Greater Bolt, Rate of Fire and additional targets",
+      "status": "assisted",
+      "source": "Powers.lk, New Modifiers; Fantasy Companion v1.1 Alpha local reference, Bolt; Setting rules.md, Staff of Power",
+      "implementation": "The Allods Bolt has 1 PP base cost and 2d6 base damage. Better Powers offers Damage, Greater Bolt, Rate of Fire 2 and the additional-target tiers, with Epic Mastery gating the Epic choices. The native roll dialog adds a second arcane skill die without Recoil while keeping one Wild Die for a Wild Card. Per-shot results feed Better Combat, and Better Powers uses the best individual result when evaluating the cast. Damage and Greater Bolt share one choice and project 3d6 and 4d6 Heavy respectively before a raise.",
+      "reason": "The Staff of Power documents a 5 PP Bolt with two additional targets. The one-target tier uses the inferred +2 PP per extra target. Confirm the shot assignment when combining extra targets with Rate of Fire. Range and target checks need scene tokens.",
+      "documents": ["powers.Item.653a967d72b3689d"]
+    },
+    {
+      "id": "allods-disintegrate",
+      "rule": "Bolt · Disintegrate",
+      "status": "assisted",
+      "source": "Fantasy Companion v1.1 Alpha local reference, Bolt",
+      "implementation": "The paid Epic option adds a Vigor request for an Incapacitated creature. Disintegrate Object rolls acing damage with the selected raise and records Object Integrity, doubling Hardness when the GM marks the object enchanted.",
+      "reason": "Confirm which target this Bolt Incapacitated, which shot raised, whether the object is enchanted, and whether a failed Vigor roll turns the creature to dust in the scene. Breaking an object records the result without deleting its document.",
+      "documents": ["powers.Item.653a967d72b3689d"]
+    },
+    {
+      "id": "allods-blast-burst",
+      "rule": "Blast and Burst · Damage, templates and Push",
+      "status": "assisted",
+      "source": "Fantasy Companion v1.1 Alpha local reference, Blast and Burst; Powers.lk, New Modifiers",
+      "implementation": "Better Powers projects ordinary and Epic damage upgrades. Better Templates applies the selected Blast shape and Range multiplier, or Burst’s Cone and Stream. Placement collects targets. Selective uses the previously declared recipients. Burst’s Push rolls the distance for the confirmed recipient and adjusts the die for Large or greater Size.",
+      "reason": "The GM confirms affected targets and movement against walls or terrain, and chooses whether a Burst deals nonlethal damage. Changed template geometry comes from the Allods compendium copies.",
+      "documents": ["powers.Item.45138997c8d37116", "powers.Item.ea7d1f6271c72891"]
+    },
+    {
+      "id": "allods-arcane-protection",
+      "rule": "Arcane Protection · Recipients and Greater",
+      "status": "automated",
+      "source": "Fantasy Companion v1.1 Alpha local reference, Arcane Protection",
+      "implementation": "Better Powers prices added recipients and gates Greater Arcane Protection behind Epic Mastery. The native roll dialog checks the number of selected recipients. The targeted effect applies 2 or 4 protection normally and 4 or 6 with the Greater modifier. Better Effects uses the highest active ward on applicable hostile casts and damage.",
+      "reason": "The caster still declares the recipient, and hostility follows the disposition or explicit Better Effects flags on the cast.",
+      "documents": ["powers.Item.d8cfa2f14be2903e"]
+    },
+    {
+      "id": "allods-common-power-modifiers",
+      "rule": "Shared Power Modifiers · Costs, effects and damage properties",
+      "status": "assisted",
+      "source": "Powers.lk, New Modifiers (the two embedded pages omitted from the Markdown export)",
+      "implementation": "Eligible Allods casts use Better Powers choices for Armor Piercing, Heavy Weapon, Range, Glow or Shroud, Hinder or Hurry, Hasty, Selective, Fatigue, Lingering Damage and Change Trapping. The native dialog prices and checks the total, spends it on success or up to 1 PP on failure, and keeps the No PP penalty workflow. Healing and Accelerated Recovery use their own treatment costs. The cast card projects AP and Heavy Weapon, records the changed trapping tag, exposes temporary target effects, caps Fatigue before Incapacitation and schedules approved lingering damage for the recipient’s next turn.",
+      "reason": "The caster or GM confirms that a target was affected before applying a modifier. Declare limited-free-action use, physical trapping interactions, and Selective exceptions for persistent terrain or objects at the table. Glow uses a preset color. For a power whose base damage is a complex expression or has no combat turn, confirm the follow-up damage and timing. Existing Allods-linked core powers receive eligible choices through the native casting integration.",
+      "documents": ["powers.Item.653a967d72b3689d", "powers.Item.45138997c8d37116", "powers.Item.ea7d1f6271c72891"]
+    },
+    {
+      "id": "relief-recipient-count",
+      "rule": "Relief · Additional Recipients",
+      "status": "assisted",
+      "source": "Setting rules.md, Relief",
+      "implementation": "Better Powers bundles the recipient count at +1 PP each, and the Relief workflow offers the chosen condition removal or Numb effect for each recipient.",
+      "reason": "Confirm affected recipients and whether a condition is sustained by an ongoing effect.",
+      "documents": ["powers.Item.945affc6687b4fd1"]
     },
     {
       "id": "compendium-source-review",

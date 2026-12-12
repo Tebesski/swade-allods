@@ -40,7 +40,7 @@ This guide covers the December 11 Setting Rules and the **Allods** compendiums. 
 
 ## Power adjudication still at the table
 
-All 62 standalone Power definitions have casting documents. A cast, an effect, a request and a region address different parts of the rules. Confirm the target and fictional result even when a cast card exposes all four.
+All 62 standalone Allods definitions have casting documents. The Allods Powers pack also supplies setting versions of Bolt, Blast, Burst and Arcane Protection. The two embedded images in `Powers.lk` under **New Modifiers** supply shared modifiers. The digest below records the parts that need table input.
 
 | Powers | What remains and why |
 | --- | --- |
@@ -51,6 +51,9 @@ All 62 standalone Power definitions have casting documents. A cast, an effect, a
 | Conjure Item, Planar Binding, Long-Range Teleportation, Helpful Steps, Glyph, Seal, Gremlins, Weather Manipulation, Astral Projection, Feral Weapon | The GM specifies the constructed item, material, creature, scene destination, hidden condition, installed world document, movement, weather or natural weapon. Foundry cannot infer those choices or grant permissions to move or reveal other documents. |
 | Mend, Rust, Rejuvenation, Healing, Accelerated Recovery, Relief | The linked treatment workflows cover the two healing systems. Decide what material or object qualifies, apply Rust damage without Aces via **Object Integrity**, and resolve Mend against the object or creature. Roll Rejuvenation’s natural healing when its hour elapses. For Relief, confirm that conditions did not come from an ongoing source. |
 | Force Field, Heightened Senses, Mirror Image | Apply the available field and vision markers. Enter the Force Field drain after judging damage, exposure or contact, and remove any region when the field ends. The Force Field heading lists +6 and +8 but describes only +2 and +4 area options. Decide targeting and maintenance for special senses. Mirror Image takes the resolved attack outcome as input. |
+| Bolt, Blast, Burst and Arcane Protection | Choose the paid modifiers in Better Powers before rolling. Target intended recipients before a Selective Blast or Burst, then place the region. Pick the shot when a Rate of Fire cast has several hits. Use the cast card to resolve follow-ups after confirming affected targets. Check Incapacitation before Disintegrate and mark enchanted objects before recording damage. |
+| Shared Power Modifiers | Declare the trapping, spend a limited free action when using Hasty, and apply persistent-area exceptions at the table. The caster decides who qualifies for Glow, Shroud, Hinder, Hurry, Fatigue or Lingering Damage. |
+| Detect/Conceal Arcana and Dispel | Use the source-book compendium versions for base casting. Identification, hidden powers, ongoing enchantment eligibility and anti-magic suppression need table decisions. The available documents cannot reliably identify permanent enchantments, summoned creatures or artifacts. |
 
 ## Equipment and gear that still need a ruling
 
