@@ -19,6 +19,98 @@
   "optionalModules": ["swade-better-combat", "swade-hud"],
   "decisions": [
     {
+      "id": "ancestries-fixed-grants",
+      "rule": "Ancestries · Starting traits, natural weapons and fixed grants",
+      "status": "automated",
+      "source": "Setting rules.md, Races (1725–2156)",
+      "implementation": "SWADE grants natural weapons and the Allods character workflow provisions fixed skills, starting attribute floors and mandatory Edges or Hindrances. The Arisen start with Smarts and Spirit d6, Allogenes get three d6 skills, and Ogres get Strength and Vigour d6, Intimidation d6 and doubled Brawny Size. Lizardfolk gain four Armour. Kobold Pace and running bonus, poison and disease resistance and vision are configured.",
+      "reason": "Restore Character Features refreshes already-owned ancestry automation without making duplicate grants. Starting skill and attribute investments remain on the character. The Minotaur block repeats −1 Smarts under two named traits, treated as cumulative, and places an Ogre-specific Powerful Frame paragraph under Minotaur. The Ogre paragraph is applied to Ogres only. The native sheet still needs GM review of ancestry-specific advancement caps, Ogre Smarts advancement, equipment fit and price.",
+      "documents": ["ancestries.Item.17ba98c1a6c9f305","ancestries.Item.31809b90923026f7","ancestries.Item.2a29a8e44e1f544b","ancestries.Item.c3d46724cfbd3256","ancestries.Item.d54ae163476ef0c1","ancestries.Item.c4a704cd3dbd6035"]
+    },
+    {
+      "id": "ancestry-choices",
+      "rule": "Ancestries · Versatility, optional traits and environment",
+      "status": "assisted",
+      "source": "Setting rules.md, Races (1725–2156)",
+      "implementation": "Ancestry Setup grants the chosen Edge or trained skills, provisions male Orc Tusks, records Half-Orc Hadaganian heritage, grants the Goblin’s Outsider severity and toggles the chilled Lizardfolk effect. Arisen choose prosthetic limbs and either No Vital Organs or the Mana-tech Augmentation Edge. Goblin Adaptability gains or loses levels with elapsed world time, capped at +6. Better Called Shots reads the No Vital Organs ability when resolving bonus damage.",
+      "reason": "Players confirm written Edge requirements, heritage, territory, temperature and which hazard or hit involves a chosen region or limb. Foundry has no temperature or left-versus-right limb classification for these rolls. The source calls the Arisen option Mana-tech Implant, which was mapped to the available Mana-tech Augmentation Edge. Confirm the Minotaur charge’s actual run and the Orc’s food or water needs at the table.",
+      "documents": ["ancestries.Item.82d6f12e3339cf08","ancestries.Item.ea1cd8feed42640e","ancestries.Item.5a3b936e6c4540b9","ancestries.Item.843c51d72f6ac1da","ancestries.Item.9aeefd5472f7b134"]
+    },
+    {
+      "id": "salt-blood-hadagan",
+      "rule": "Salt Blood of Hadagan · Betrayal and Free of Influence",
+      "status": "assisted",
+      "source": "Setting rules.md, Salt Blood of Hadagan and Free of Influence",
+      "implementation": "Ancestry Setup records qualifying Half-Orc heritage. The ancestry’s Betrayal Check rolls Spirit at −4, records the penalties or block, and applies them to tagged rolls. Free of Influence removes access to the check and suppresses its recorded penalty.",
+      "reason": "The player or GM identifies betrayal rolls and when the betrayal ends. Resistance to coercion against the Empire still needs a ruling because the action and political intent are not tracked. Apply the additional raise only after a successful resistance roll."
+    },
+    {
+      "id": "close-combat-edges",
+      "rule": "Close Fighting and Close-Quarters Combat · Automatic targeting and improvised weapons",
+      "status": "automated",
+      "source": "Setting rules.md, Combat Edges (3585–3602)",
+      "implementation": "Better Combat checks the owned Edges during attacks. Close Fighting adjusts the defender’s Parry per adjacent attacker using the actual melee weapon and Reach. Close-Quarters Combat allows adjacent long-arm attacks, prevents exposure when shooting at a non-adjacent target while engaged and drops improvised penalties when the firearm is used in a Fighting action.",
+      "reason": "The attack needs a source and target token for adjacency. Names identify common small weapons. Tag another small weapon small-weapon when its item data does not identify it. A firearm used to strike must have a Fighting action with the table’s chosen improvised damage.",
+      "documents": ["edges.Item.2853285c7f73a3c7"]
+    },
+    {
+      "id": "passive-combat-defense-edges",
+      "rule": "Street Fighter, Two Weapons Fighter and Scamper · Combat state",
+      "status": "assisted",
+      "source": "Setting rules.md, Combat Edges",
+      "implementation": "Better Combat uses held weapons, attack type, relative Size, Distracted and Stunned to calculate the bonuses. Street Fighter prevents Gang Up and adds unarmed Parry. Two Weapons Fighter adds Fighting and Parry for two held melee weapons and reduces Gang Up. Scamper raises the target number by 2 for attacks by bigger foes while the defender is eligible.",
+      "reason": "The extra draw and Disarm benefits outside the normal Fighting roll still need adjudication. Existing copies of Street Fighter’s old Gang Up effect are ignored by the new integration."
+    },
+    {
+      "id": "nature-bond",
+      "rule": "Nature Bond · Attuned or Beast Master",
+      "status": "assisted",
+      "source": "User revision to Nature Bond; Setting rules.md, Background Edges",
+      "implementation": "Configure Nature Bond records one specialization. Attuned exposes one free reroll after a failed activation of either of two selected Anima Shaping powers. Beast Master prompts for the companion on an acquired Beast Master Edge and makes the linked NPC a Wild Card.",
+      "reason": "Choose the powers or identify the owned NPC because Foundry does not inherently link a Beast Master Edge to a chosen companion. Link Companion is available on an existing Beast Master Edge. The saved specialization stays fixed to avoid retaining a granted Wild Card while also using Attuned. A critical failure cannot be rerolled.",
+      "documents": ["edges.Item.33dc22101457b814"]
+    },
+    {
+      "id": "casting-advancement-edges",
+      "rule": "New Powers, Power Points and Mana Conduit · Allods advancement",
+      "status": "assisted",
+      "source": "Setting rules.md, Reworked Edges and Mana Conduit",
+      "implementation": "The owned Edges expose controls for adding three distinct rank-eligible spells to a Better Powers entry, granting +6 PP before Legendary or +2 at Legendary, and recovering up to 7 PP for a Benny. No PP characters get 1 point of casting penalty relief for a qualifying Power Points Edge. The grant is once per Rank before Legendary, and No PP relief cannot become a bonus.",
+      "reason": "Confirm the spell list for the chosen Arcane Background, including school and trapping restrictions. Choose the recipient entry for any grant or recovery. Permanent PP pool increases are advancement changes."
+    },
+    {
+      "id": "power-edge-duration",
+      "rule": "Extended Cast and Short-Lived Magic · Power duration",
+      "status": "assisted",
+      "source": "Setting rules.md, Extended Cast and Short-Lived Magic",
+      "implementation": "Better Powers doubles the parsed base duration of non-instant spells from Extended Cast. Matching base durations on Applied Effects and Better Templates placements double. Short-Lived Magic caps Better Powers maintenance at 60 seconds for Major or one hour for Minor, and clears linked maintained effects when the timer expires.",
+      "reason": "Special durations and manually maintained or imbued devices still need the applicable table limit because they lack a Better Powers maintenance timer."
+    },
+    {
+      "id": "character-vision-ancestries",
+      "rule": "Penumbral Vision, Light Sensitive and Deep Kobold · Illumination",
+      "status": "assisted",
+      "source": "Setting rules.md, Penumbral Vision, Light Sensitive and Deep Kobold",
+      "implementation": "Better Combat adjusts the actual illumination penalty per target. Penumbral Vision ignores two points. Light Sensitive adjusts bright light, dim light and darkness. Deep Kobold marks blindness and bypasses illumination while echolocation is available.",
+      "reason": "Silence and hearing loss need the applicable actor flags for echolocation. Foundry’s scene lighting and visibility data must reflect the current scene. Echolocation-based perception of invisible creatures still needs GM adjudication where the token’s detection mode does not model it."
+    },
+    {
+      "id": "character-extra-automations",
+      "rule": "Mana-tech Augmentation, Terminally Ill, Bigot and reroll Edges",
+      "status": "assisted",
+      "source": "Setting rules.md, Mana-tech Augmentation, Terminally Ill, Bigot, Courage, Good Memory+ and Remember Your Duty!",
+      "implementation": "Mana-tech Augmentation selects and installs one eligible low-modifier augment through its owned Edge. Terminally Ill simulates a 54-card draw and manages symptoms or a permanent Benny loss. Bigot includes the separate Notice penalty. Courage uses allied tokens within Command Range, while Good Memory+ and Remember Your Duty! track free rerolls per encounter.",
+      "reason": "Confirm implant-specific requirements, begin a session draw explicitly, and decide the final moment if illness proves terminal. Identify the applicable Bigot group, psychological checks and Imperial duty through roll flags. The Good Memory spellbook and Explosive Backlash exceptions still require confirmation in workflows that do not track spellbook availability."
+    },
+    {
+      "id": "setting-cross-pack-audit-2026-12-12",
+      "rule": "Setting audit · Core and Companion overlap and active rules",
+      "status": "assisted",
+      "source": "December 11 Setting rules export, Allods compendiums and locally installed SWADE Core and Fantasy Companion packs",
+      "implementation": "Compared generated entries with the local source packs by name and checked the Allods automation flags, links and runtime for the mechanics recorded here. Found 3 exact Core Edge names, 18 distinct Fantasy Companion Edge names and 10 Fantasy Companion Hindrance names also in Allods. Reviewed existing gear, casting, crafting, mutation and condition workflows through the report and available regression suites.",
+      "reason": "A shared name does not establish rules equivalence. The two Allods reworked advancement Edges differ from the Core versions. Consult the linked audit for contextual choices, missing game-state inputs and the narrower implementation gaps that remain."
+    },
+    {
       "id": "equipment-builder-draft-export",
       "rule": "Armour & Weapon Builder · Drafts and JSON export",
       "status": "automated",

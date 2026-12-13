@@ -16,6 +16,16 @@ const castContext = message => game.modules.get(POWERS).api.getCastContext(messa
 const tags = actor => game.modules.get(EFFECTS).api.getFlags(actor);
 const anima = power => slug(entryForPower(power)?.trait || power.system.actions?.trait)==="anima-shaping";
 
+function commandingAlly(message,actor) {
+  const token = game.scenes.get(message.speaker.scene)?.tokens.get(message.speaker.token) ?? actor.token;
+  if (!token?.parent || !token.disposition) return false;
+  const {grid,tokens} = token.parent;
+  return tokens.some(ally=>ally.actor && ally.actor!==actor && ally.level===token.level && ally.disposition===token.disposition &&
+    !ally.actor.statuses.has("incapacitated") && owned(ally.actor,"edge","courage") &&
+    grid.measurePath([ally.getCenterPoint(),token.getCenterPoint()]).distance<=
+      (owned(ally.actor,"edge","command-presence")?10:5)*grid.distance);
+}
+
 export async function configureFetish(actor = selectedActor()) {
   requireOwner(actor);
   const edge = actor.itemTypes.edge.find(item=>itemKey(item)==="potent-fetish");
@@ -33,18 +43,69 @@ export async function configureFetish(actor = selectedActor()) {
   await edge.setFlag(ID,"fetish",{item:form.get("item"),powers:selected});
 }
 
+const natureBond = actor=>actor?.itemTypes.edge.find(item=>itemKey(item)==="nature-bond");
+
+export async function configureNatureBond(edge) {
+  requireOwner(edge.actor);
+  const prior = flag(edge,"natureBond") ?? {};
+  const powers = edge.actor.itemTypes.power.filter(anima);
+  const modes = prior.mode ? `<p>Specialization: ${prior.mode==="attuned"?"Attuned":"Beast Master"}.</p>` :
+    `<fieldset><legend>Choose one ability</legend>
+      <label><input type="radio" name="bond" value="attuned" checked> Attuned</label>
+      <label><input type="radio" name="bond" value="beast-master"> Beast Master</label>
+    </fieldset>`;
+  const attunement = prior.mode==="beast-master"?"":`<fieldset><legend>Attuned · Choose two Anima Shaping powers</legend>
+    ${powers.map(power=>`<label><input type="checkbox" name="power" value="${power.id}" ${prior.powers?.includes(power.id)?"checked":""}> ${escape(power.name)}</label>`).join("") || "Assign your powers to Anima Shaping first."}
+    </fieldset>`;
+  const form = await ask("Configure Nature Bond",`${modes}${attunement}
+    <p>With Beast Master, open <strong>Link Companion</strong> on each owned Beast Master Edge and identify that companion.</p>`,"Save Nature Bond");
+  if (!form) return;
+  await serial(edge.actor.uuid,async()=>{
+    if (!edge.actor.items.has(edge.id)) return;
+    const mode = flag(edge,"natureBond")?.mode ?? form.get("bond");
+    if (!["attuned","beast-master"].includes(mode)) throw new Error("Choose a Nature Bond specialization.");
+    const chosen = [...new Set(form.getAll("power"))].filter(id=>edge.actor.items.get(id)?.type==="power" && anima(edge.actor.items.get(id)));
+    if (mode==="attuned" && chosen.length!==2) throw new Error("Select exactly two different Anima Shaping powers.");
+    await edge.setFlag(ID,"natureBond",{mode,powers:mode==="attuned"?chosen:[]});
+  });
+}
+
+export async function linkBeastCompanion(edge) {
+  const actor = edge.actor;
+  requireOwner(actor);
+  if (flag(natureBond(actor),"natureBond")?.mode!=="beast-master") return;
+  const candidates = new Map([...game.actors,...Array.from(canvas.tokens?.controlled ?? [],token=>token.actor)]
+    .filter(companion=>companion?.type==="npc" && companion.isOwner && companion.uuid!==actor.uuid)
+    .map(companion=>[companion.uuid,companion]));
+  if (!candidates.size) throw new Error("Import or select an owned NPC to link as the animal companion.");
+  const form = await ask("Link Beast Master Companion",`<p>Choose the companion acquired with this Edge. Nature Bond makes that actor a Wild Card.</p>
+    ${select("companion","Companion",[["","Choose a companion"],...[...candidates].map(([uuid,entry])=>[uuid,entry.name]).sort((a,b)=>a[1].localeCompare(b[1]))])}`,"Link Companion");
+  if (!form) return;
+  const companion = candidates.get(form.get("companion"));
+  if (!companion || !companion.isOwner) throw new Error("Choose a companion you own.");
+  await companion.update({"system.wildcard":true});
+  await edge.setFlag(ID,"beastCompanion",companion.uuid);
+}
+
+const spentCastRerolls = actor=>[...flag(actor,"fetishRerolls") ?? [],...flag(actor,"settingCastRerolls") ?? []];
+
 function rerollChoice(message) {
   const actor = message.speakerActor;
   const roll = message.significantRoll;
   if (!actor?.isOwner || !message.isContentVisible || !(message.isAuthor || game.user.isGM) || !roll?.isRerollable || message.isCritfail) return null;
   const cast = castContext(message);
   const power = cast && actor.items.find(item=>item.uuid===cast.itemUuid && item.type==="power");
-  if (cast?.id && power && anima(power) && roll.total<(cast.targetNumber ?? 4)) {
+  if (cast?.id && power && anima(power) && (cast.successes ?? Number(roll.total>=(cast.targetNumber ?? 4)))===0) {
+    const bond = flag(natureBond(actor),"natureBond");
+    const natureKey = `nature-bond-${cast.id}`;
+    if (bond?.mode==="attuned" && bond.powers.includes(power.id) && !spentCastRerolls(actor).includes(natureKey)) {
+      return {actor,roll,key:natureKey,label:"Nature Bond",perCast:true};
+    }
     const edge = actor.itemTypes.edge.find(entry=>itemKey(entry)==="potent-fetish");
     const setup = flag(edge,"fetish");
     const fetish = actor.items.get(setup?.item);
     if (setup?.powers.includes(power.id) && fetish && Number(fetish.system.equipStatus)>=3 && Number(fetish.system.quantity ?? 1)>0) {
-      return {actor,roll,key:`fetish-${cast.id}`,label:"Potent Fetish"};
+      return {actor,roll,key:`fetish-${cast.id}`,label:"Potent Fetish",perCast:true};
     }
   }
   const context = game.modules.get(EFFECTS).api.getRollContext(message);
@@ -56,7 +117,13 @@ function rerollChoice(message) {
   if (fortune) return {actor,roll,key:message.id,label:"Fortune",fortune,
     bonus:fortune.flags[EFFECTS].tags.includes("allods-fortune-raise")?2:0};
   if (owned(actor,"edge","take-the-hit") && (hasRoll("soak") || hasRoll("knockout-blow"))) return {actor,roll,key:message.id,label:"Take the Hit!"};
+  const combat = game.combats.find(entry=>entry.started && entry.getCombatantsByActor(actor).length);
+  const memory = combat && cast && owned(actor,"edge","good-memory-improved") && `good-memory-${combat.id}`;
+  if (memory && !spentCastRerolls(actor).includes(memory)) return {actor,roll,key:memory,label:"Good Memory+",perCast:true};
   if (roll.total>=(roll.targetNumber ?? 4)) return null;
+  const duty = combat && owned(actor,"edge","remember-your-duty") && hasRoll("imperial-duty") && `imperial-duty-${combat.id}`;
+  if (duty && !spentCastRerolls(actor).includes(duty)) return {actor,roll,key:duty,label:"Remember Your Duty!",perCast:true};
+  if (hasRoll("fear") && commandingAlly(message,actor)) return {actor,roll,key:message.id,label:"Courage"};
   if (name==="stealth" && (active.includes("allods-boots-of-elvenkind") || active.includes("allods-cloak-of-elvenkind") && hasRoll("hood-up"))) {
     return {actor,roll,key:message.id,label:"Elfinkind"};
   }
@@ -68,12 +135,12 @@ function rerollChoice(message) {
 async function spendReroll(message) {
   const current = rerollChoice(message);
   if (!current) return;
-  const {actor,key,label} = current;
+  const {actor,key} = current;
   await serial(actor.uuid,async()=>{
     const choice = rerollChoice(message);
     if (choice?.key!==key || flag(message,"freeSettingReroll")) return;
-    const spent = flag(actor,"fetishRerolls") ?? [];
-    if (label==="Potent Fetish" && spent.includes(key)) return;
+    const spent = flag(actor,"settingCastRerolls") ?? [];
+    if (choice.perCast && spentCastRerolls(actor).includes(key)) return;
     if ((await rollResult(choice.roll,message)).critical) return;
     const source = Roll.fromData(choice.roll.toJSON());
     source.rerollMode = "free";
@@ -83,7 +150,7 @@ async function spendReroll(message) {
         new foundry.dice.terms.StringTerm({term:String(choice.bonus),options:{flavor:"Fortune"}}));
     }
     const next = await source.reroll();
-    if (label==="Potent Fetish") await actor.setFlag(ID,"fetishRerolls",[...spent.slice(-99),key]);
+    if (choice.perCast) await actor.setFlag(ID,"settingCastRerolls",[...spent.slice(-99),key]);
     await message.setFlag(ID,"freeSettingReroll",key);
     try {
       await next.toMessage({speaker:message.speaker,flavor:message.flavor,flags:foundry.utils.deepClone(message.flags),
@@ -91,7 +158,7 @@ async function spendReroll(message) {
       if (choice.fortune) await choice.fortune.delete();
     } catch (error) {
       await message.unsetFlag(ID,"freeSettingReroll");
-      if (label==="Potent Fetish") await actor.setFlag(ID,"fetishRerolls",spent);
+      if (choice.perCast) await actor.setFlag(ID,"settingCastRerolls",spent);
       throw error;
     }
   });
@@ -238,23 +305,54 @@ async function toggleRage(edge) {
   return replaceEffect(actor,"rage");
 }
 
+async function terminalIllness(item) {
+  const actor = item.actor;
+  requireOwner(actor);
+  if (!await dialog().confirm({window:{title:"Terminal Illness · Session Start",},content:"<p>Draw once for this character at the start of the session.</p>",
+    yes:{label:"Draw Session Card"},no:{label:"Cancel"},rejectClose:false})) return;
+  await serial(actor.uuid,async()=>{
+    const roll = await new Roll("1d54").evaluate();
+    const joker = roll.total>52, rank = 1+(roll.total-1)%13;
+    const face = !joker && rank>=11;
+    const template = await effectTemplate("terminal-illness-symptomatic");
+    const prior = actor.effects.filter(effect=>effect.flags[EFFECTS]?.templateUuid===template.uuid);
+    if (face) await replaceEffect(actor,"terminal-illness-symptomatic");
+    else if (prior.length) await actor.updateEmbeddedDocuments("ActiveEffect",prior.map(effect=>({_id:effect.id,disabled:true})));
+    if (joker && actor.bennies>0) {
+      const max = Math.max(0,actor._source.system.bennies.max-1);
+      await actor.update({"system.bennies.max":max,"system.bennies.value":Math.max(0,Math.min(max,actor.bennies-1))});
+      await roll.toMessage({speaker:ChatMessage.getSpeaker({actor}),flavor:"Terminal Illness · Joker · one Benny permanently lost"});
+    } else await roll.toMessage({speaker:ChatMessage.getSpeaker({actor}),flavor:joker?
+      "Terminal Illness · Joker · the GM sets the character’s final moment this session":face?
+      `Terminal Illness · ${["Jack","Queen","King"][rank-11]} · −1 to Trait rolls this session`:"Terminal Illness · no symptoms this session"});
+  });
+}
+
 const controls = {"potent-fetish":["Configure Potent Fetish",item=>configureFetish(item.actor)],
+  "nature-bond":["Configure Nature Bond",configureNatureBond],
   "gallows-humour":["Roll Fear with Eloquence",gallowsHumour],
   "radiation-healing":["Radiation Healing",radiationHealing],"radiation-blast":["Radiation Blast",radiationBlast],
   "radiation-broadcast":["Place Radiation Broadcast",radiationBroadcast],"spirit-s-fit-major":["Resolve Session Check",spiritFit],
-  rage:["Toggle Rage",toggleRage]};
+  rage:["Toggle Rage",toggleRage],"terminally-ill-major":["Draw Session Card",terminalIllness]};
 
 export function installSettingAutomation() {
   Hooks.on("getHeaderControlsApplicationV2",(app,entries)=>{
     const item = app.document;
-    const control = controls[itemKey(item)];
+    const key = itemKey(item);
+    const control = key==="beast-master" && flag(natureBond(item.actor),"natureBond")?.mode==="beast-master"
+      ? ["Link Companion",linkBeastCompanion] : controls[key];
     if (!control || !item?.actor?.isOwner || item.documentName!=="Item") return;
     entries.push({action:"allodsSettingRule",icon:"fa-solid fa-wand-sparkles",label:control[0],onClick:()=>void control[1](item).catch(report)});
+  });
+  Hooks.on("createItem",(edge,_options,userId)=>{
+    if (userId!==game.user.id || edge.type!=="edge" || itemKey(edge)!=="beast-master" ||
+        flag(natureBond(edge.actor),"natureBond")?.mode!=="beast-master" || flag(edge,"beastCompanion")) return;
+    void linkBeastCompanion(edge).catch(report);
   });
   Hooks.on("renderChatMessageHTML",(message,html)=>{
     const choice = rerollChoice(message);
     const footer = html.querySelector(".swade-roll-message .roll-interaction");
-    if (!choice || !footer || flag(message,"freeSettingReroll") || flag(choice.actor,"fetishRerolls")?.includes(choice.key)) return;
+    if (!choice || !footer || flag(message,"freeSettingReroll") || (choice.perCast && spentCastRerolls(choice.actor).includes(choice.key))) return;
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = `Free Reroll · ${choice.label}`;
@@ -295,9 +393,5 @@ function settingModifiers(actor,trait,_roll,modifiers,options = {}) {
   if (owned(actor,"edge","fast-and-silent") && slug(trait?.name)==="stealth") {
     const running = modifiers.find(modifier=>labelMatches(modifier,"SWADE.Running"));
     if (running?.value<0) running.value = 0;
-  }
-  if (owned(actor,"edge","close-quarters-combat") && flags.includes("long-arm-improvised")) {
-    const penalty = modifiers.find(modifier=>/improvised/i.test(modifier.label));
-    if (penalty?.value<0) penalty.value = 0;
   }
 }

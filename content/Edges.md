@@ -637,7 +637,7 @@ Nature Bond
 
 The bonds you form with nature are deep and powerful. Choose one of these abilities:
 
-*   **Attuned:** You get one free reroll anytime you fail an Anima Shaping roll to activate a spell.
+*   **Attuned:** Choose two of your Powers. You get one free reroll anytime you fail an Anima Shaping roll to activate one of the chosen Powers.
     
 *   **Beast Master:** Any time you take the Beast Master Edge, your companion automatically starts as a Wild Card.
     

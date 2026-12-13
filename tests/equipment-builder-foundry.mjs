@@ -62,6 +62,49 @@ try {
   await app.getByText("Field Medic",{exact:true}).waitFor();
   assert.equal(await app.locator("[data-recipient-count]").textContent(),"3");
 
+  const closeCombat = await page.evaluate(async()=>{
+    const {adjacentTokens,hasCombatEdge,weaponPosition} = await import("/modules/swade-better-combat/scripts/combat-positions.mjs");
+    const {requiresTwoHands} = await import("/modules/swade-better-combat/scripts/attachments.mjs");
+    const {weaponMeleeReach} = await import("/modules/swade-better-combat/scripts/equipment.mjs");
+    const tokens = canvas.tokens.placeables;
+    const source = tokens.find(token=>token.name==="Imperial Rider").document;
+    const target = tokens.find(token=>token.name==="Field Medic").document;
+    const distant = tokens.find(token=>token.name==="Imperial Rider’s Double").document;
+    await source.update({disposition:1});
+    await target.update({x:200,disposition:-1},{animate:false});
+    const actor = source.actor, defender = target.actor;
+    const pack = game.packs.get("swade-allods.edges");
+    const [gun,spear] = await actor.createEmbeddedDocuments("Item",[
+      {name:"QA Long Arm",type:"weapon",system:{range:"12/24/48",rangeType:1,equipStatus:5},
+        flags:{"swade-allods":{equipment:{twoHanded:true,weaponForm:"long-firearm"}}}},
+      {name:"QA Spear",type:"weapon",system:{range:"Reach +1",rangeType:0,equipStatus:4}}
+    ]);
+    const docs = await pack.getDocuments();
+    const before = weaponPosition(gun,actor,"ranged",[target],source);
+    const inputs = {two:requiresTwoHands(gun),adjacent:adjacentTokens(source,target),edge:hasCombatEdge(actor,"close-quarters-combat"),
+      configured:gun.getFlag("swade-better-combat","requiresTwoHands"),profile:gun.getFlag("swade-allods","equipment"),vehicular:gun.system.isVehicular};
+    const [quarters] = await actor.createEmbeddedDocuments("Item",[docs.find(item=>item.name==="Close-Quarters Combat").toObject()]);
+    const after = weaponPosition(gun,actor,"ranged",[target],source);
+    const firedAcrossMelee = weaponPosition(gun,actor,"ranged",[distant],source);
+    const [close] = await defender.createEmbeddedDocuments("Item",[docs.find(item=>item.name==="Close Fighting").toObject()]);
+    const project = item=>{
+      const defense = {adjustment:0};
+      Hooks.callAll("swadeBetterCombatTargetDefense",{origin:source,target,item,kind:"melee",meleeReach:weaponMeleeReach(item),useParry:true},defense);
+      return defense.adjustment;
+    };
+    const next = project(spear), fists = project(undefined);
+    await target.update({x:900},{animate:false});
+    const far = project(spear);
+    await target.update({x:500},{animate:false});
+    await defender.deleteEmbeddedDocuments("Item",[close.id]);
+    await actor.deleteEmbeddedDocuments("Item",[gun.id,spear.id,quarters.id]);
+    return {before:before.blocked,after:after.blocked ?? false,vulnerable:after.vulnerable ?? false,
+      exposedAtDistance:firedAcrossMelee.vulnerable ?? false,next,fists,far,inputs};
+  });
+  const {inputs,...combatResults} = closeCombat;
+  assert.deepEqual(combatResults,{before:true,after:false,vulnerable:true,exposedAtDistance:false,next:3,fists:0,far:0},JSON.stringify(inputs));
+  console.log("PASS Close-Quarters Combat and Close Fighting infer eligibility from weapons and positions");
+
   await app.getByRole("button",{name:"Armour",exact:true}).click();
   await app.getByLabel("Item name").fill("QA Imperial Harness");
   await app.getByRole("button",{name:"Leather",exact:true}).click();

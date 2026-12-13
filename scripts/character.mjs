@@ -1,14 +1,14 @@
 import {queueActor} from "../../swade-better-powers/scripts/spellcasting.mjs";
-import {EFFECTS, ID, POWERS, activeEffects, dialog, escape, flag, report, requireOwner, selectedActor, skill, slug} from "./shared.mjs";
+import {EFFECTS, ID, POWERS, activeEffects, dialog, effectData, escape, flag, report, requireOwner, rollFlag, row, selectedActor, skill, slug} from "./shared.mjs";
 
 const flags = `flags.${POWERS}.spellcastingEntries`;
 const attributes = {Healing:"smarts", Intimidation:"spirit", Notice:"smarts", Stealth:"agility", Survival:"smarts"};
 
-async function grantSkill(actor, name, attribute, sides, increase = false) {
+export async function grantSkill(actor, name, attribute, sides, increase = false, source) {
   const current = skill(actor, name);
   if (!current) {
-    await actor.createEmbeddedDocuments("Item", [{name,type:"skill",img:"systems/swade/assets/icons/skill.svg",
-      system:{attribute, swid:slug(name), die:{sides,modifier:0}}}]);
+    await actor.createEmbeddedDocuments("Item", [{...source,name,type:"skill",folder:null,img:source?.img ?? "systems/swade/assets/icons/skill.svg",
+      system:{...source?.system,attribute, swid:source?.system?.swid || slug(name), die:{sides,modifier:0}}}]);
   } else {
     const old = current._source.system.die;
     const next = increase ? Math.min(12, old.sides+2) : Math.max(sides, old.sides);
@@ -19,32 +19,82 @@ async function grantSkill(actor, name, attribute, sides, increase = false) {
   }
 }
 
-async function coreGrant(actor, label) {
+const fallback = {
+  "fast-healer":["edge","Gain +2 on natural healing Vigor rolls. Check every three days."],
+  outsider:["hindrance","Influencing people outside your ancestry incurs −2 Eloquence. The Major version also limits legal rights."],
+  mean:["hindrance","Apply −1 to Eloquence."],
+  small:["hindrance","Size is reduced by 1.",[row("system.stats.size",-1)]],
+  "danger-sense":["edge","Resolve the Notice check when surprised or ambushed."],
+  alertness:["edge","Gain +2 Notice.",[row("@Skill{Notice}[system.die.modifier]",2)]],
+  scavenger:["edge","Confirm any useful item scavenged with the GM."],
+  yellow:["hindrance","Subtract 2 from Fear checks.",[row("system.stats.globalMods.trait",-2,"add",rollFlag("fear"))]],
+  greedy:["hindrance","Resolve temptations involving wealth or valuables at the table."],
+  arrogant:["hindrance","Roleplay the character’s need to demonstrate superiority."],
+  "all-thumbs":["hindrance","Resolve the Hindrance when handling complex machinery."],
+  brawny:["edge","Increase Size and encumbrance by one step.",[row("system.stats.size",1),row("system.attributes.strength.encumbranceSteps",1)]]
+};
+const grantRules = {
+  "fast-healer":[row("system.stats.globalMods.trait",2,"add",rollFlag("natural-healing"))],
+  outsider:[row("@Skill{Eloquence}[system.die.modifier]",-2,"add",rollFlag("other-ancestry"))],
+  mean:[row("@Skill{Eloquence}[system.die.modifier]",-1)]
+};
+
+export async function coreGrant(actor, label, ancestry) {
   const name = label.replace(/ \((Minor|Major)\)$/, "");
+  const key = slug(name);
   const major = label.endsWith("(Major)") || name === "Vow";
   const minor = label.endsWith("(Minor)") || name === "Greedy";
-  const owned = actor.items.find(existing => ["edge","hindrance"].includes(existing.type) && slug(existing.name)===slug(name) &&
-    (!(major || minor) || existing.system.isMajor === major));
-  if (owned) return;
-  const libraries = ["swade-core-rules.swade-edges","swade-core-rules.swade-hindrances","swade.edges","swade.hindrances"];
+  const owned = actor.items.find(existing => ["edge","hindrance"].includes(existing.type) &&
+    [existing.system.swid,existing.name].some(value=>slug(value)===key) && (!(major || minor) || existing.system.isMajor === major));
+  if (owned) {
+    if (ancestry && grantRules[key]) {
+      const fromCore = {"fast-healer":"system.attributes.vigor.die.modifier",outsider:"@Skill{Persuasion}[system.die.modifier]",
+        mean:"@Skill{Persuasion}[system.die.modifier]"}[key];
+      const original = owned.effects.find(effect=>slug(effect.name)===key && effect.system.changes.length===1 && effect.system.changes[0].key===fromCore);
+      if (original) {
+        const mapped = effectData(name,{transfer:true,rules:grantRules[key]});
+        await original.update({"system.changes":mapped.system.changes,[`flags.${EFFECTS}`]:mapped.flags[EFFECTS]});
+      }
+    }
+    const rules = ancestry && (grantRules[key] ?? fallback[key]?.[2]);
+    if (rules?.length && !owned.effects.size) await owned.createEmbeddedDocuments("ActiveEffect",[effectData(name,{transfer:true,rules})]);
+    return;
+  }
+  const libraries = ["swade-core-rules.swade-edges","swade-core-rules.swade-hindrances","swade-fantasy-companion.swade-fc-edges",
+    "swade.edges","swade.hindrances"];
+  let source;
   for (const key of libraries) {
     const pack = game.packs.get(key);
     if (!pack?.visible) continue;
     const index = await pack.getIndex();
     const hit = index.find(entry => slug(entry.name)===slug(name));
     if (!hit) continue;
-    const source = (await pack.getDocument(hit._id)).toObject();
-    if (source.type === "hindrance" && (major || minor)) Object.assign(source.system,{major,severity:major?"major":"minor"});
-    await actor.createEmbeddedDocuments("Item",[source]);
-    return;
+    source = (await pack.getDocument(hit._id)).toObject();
+    break;
   }
-  return label;
+  if (!source && ancestry && fallback[key]) {
+    const [type,description,rules = []] = fallback[key];
+    source = {type,name,img:type==="edge"?"icons/svg/upgrade.svg":"icons/svg/downgrade.svg",
+      system:{swid:key,description:`<p>${description}</p>`},effects:rules.length?[effectData(name,{transfer:true,rules})]:[]};
+  }
+  if (!source) return label;
+  if (source.type === "hindrance" && (major || minor || ["arrogant","yellow"].includes(key))) {
+    const severe = major || key==="arrogant" || key==="yellow";
+    Object.assign(source.system,{major:severe,severity:severe?"major":"minor"});
+  }
+  if (ancestry) {
+    source.flags ??= {};
+    source.flags[ID] = {...source.flags[ID],ancestryGrant:ancestry.id};
+    if (grantRules[key]) source.effects = [effectData(name,{transfer:true,rules:grantRules[key]})];
+    else if (!source.effects?.length && fallback[key]?.[2]?.length) source.effects = [effectData(name,{transfer:true,rules:fallback[key][2]})];
+  }
+  await actor.createEmbeddedDocuments("Item",[source]);
 }
 
-async function grantCoreFeatures(actor, grants) {
+async function grantCoreFeatures(actor, grants, ancestry) {
   const missing = [];
   for (const grant of grants) {
-    const unavailable = await coreGrant(actor,grant);
+    const unavailable = await coreGrant(actor,grant,ancestry);
     if (unavailable) missing.push(unavailable);
   }
   if (missing.length) ui.notifications.warn(`Add these features from your rules library: ${missing.join(", ")}.`);
@@ -99,12 +149,35 @@ export function provisionBackground(edge, {restore = false, traitIndex, theory} 
   });
 }
 
-async function ancestryFeatures(ancestry) {
+export async function ancestryFeatures(ancestry) {
   const actor = ancestry.actor;
   const data = flag(ancestry,"ancestry");
   if (!actor?.isOwner || !data) return;
-  for (const [name,sides] of Object.entries(data.startingSkills ?? {})) await grantSkill(actor,name,attributes[name],sides);
-  await grantCoreFeatures(actor,data.grants);
+  return queueActor(actor,async()=>{
+    if (!actor.items.has(ancestry.id)) return;
+    const floors = Object.fromEntries(Object.entries(data.startingAttributes ?? {}).filter(([key,sides])=>
+      actor._source.system.attributes[key].die.sides < sides).map(([key,sides])=>[`system.attributes.${key}.die.sides`,sides]));
+    if (Object.keys(floors).length) await actor.update(floors);
+    for (const [name,sides] of Object.entries(data.startingSkills ?? {})) await grantSkill(actor,name,attributes[name],sides);
+    await grantCoreFeatures(actor,data.grants ?? [],ancestry);
+  });
+}
+
+async function refreshAncestry(ancestry) {
+  const key = flag(ancestry,"key");
+  const pack = game.packs.get(`${ID}.ancestries`);
+  const index = await pack?.getIndex({fields:[`flags.${ID}.key`]});
+  const entry = index?.find(item=>flag(item,"key")===key);
+  const source = entry && await pack.getDocument(entry._id);
+  if (!source) return;
+  await ancestry.setFlag(ID,"ancestry",flag(source,"ancestry"));
+  for (const original of source.effects) {
+    const existing = ancestry.effects.find(effect=>flag(effect,"ancestryRule")===key ||
+      effect.name===source.name && effect.transfer && effect.flags[EFFECTS]?.itemEffect);
+    if (!existing) continue;
+    const {system,flags} = original.toObject();
+    await existing.update({system,flags});
+  }
 }
 
 export async function restore(actor = selectedActor()) {
@@ -126,6 +199,7 @@ export async function restore(actor = selectedActor()) {
       theory:data.choices.length ? dataForm.has("theory") : undefined});
   }
   for (const ancestry of actor.itemTypes.ancestry ?? []) {
+    if (flag(ancestry,"ancestry")) await refreshAncestry(ancestry);
     await ancestryFeatures(ancestry);
     for (const grant of ancestry.system.grants ?? []) {
       const document = await fromUuid(grant.uuid);
@@ -158,7 +232,22 @@ export function installCharacterHooks() {
   Hooks.on("createActor",(actor,_options,userId)=>{
     if (userId===game.user.id) for (const item of actor.items) provision(item);
   });
+  Hooks.on("deleteItem",(item,_options,userId)=>{
+    if (userId!==game.user.id || !flag(item,"ancestry") || !item.actor?.isOwner) return;
+    const granted = item.actor.items.filter(owned=>flag(owned,"ancestryGrant")===item.id);
+    if (granted.length) void item.actor.deleteEmbeddedDocuments("Item",granted.map(owned=>owned.id)).catch(report);
+  });
+  Hooks.on("swadeBetterEffectsEquipmentFlags",(actor,flags)=>{
+    const edge = actor.itemTypes.edge?.find(item=>[item.name,item.system.swid].some(value=>slug(value)==="brawny"));
+    if (edge && (!edge.effects.size || edge.effects.some(effect=>effect.active))) flags.push("allods-active-brawny");
+  });
   Hooks.on("preCreateItem", item => {
+    const profile = flag(item,"background");
+    if (profile && item.system.isArcaneBackground && ["orc","half-orc"].includes(flag(item.actor?.ancestry,"key")) &&
+        !profile.traits.some(trait=>["anima-shaping","light-shaping"].includes(slug(trait.name)))) {
+      ui.notifications.warn(`${item.actor.ancestry.name} can only take backgrounds that use Anima Shaping or Light Shaping.`);
+      return false;
+    }
     if (item.type==="power" && item.actor && /^Key Spellcasting Attribute\b/i.test(item.system.range)) {
       const entry = Object.values(item.actor.flags[POWERS]?.spellcastingEntries ?? {}).find(entry=>entry.arcane===item.system.arcane);
       const attributes = {agility:"@agi",smarts:"@sma",spirit:"@spi",strength:"@str",vigor:"@vig"};
@@ -175,18 +264,33 @@ export function installCharacterHooks() {
 }
 
 export function installVisionHooks() {
-  const vision = (actor,_trait,_roll,modifiers) => {
-    const matching = activeEffects(actor).flatMap(effect=>effect.flags[EFFECTS]?.tags ?? []);
+  const visionPenalty = (actor,penalty) => {
+    if (!actor) return penalty;
+    const matching = Array.from(actor.allApplicableEffects()).filter(effect=>effect.active).flatMap(effect=>effect.flags[EFFECTS]?.tags ?? []);
+    if (matching.includes("allods-deep-kobold") && !matching.includes("cannot-hear") && !matching.includes("silenced") &&
+        !game.modules.get(EFFECTS).api.getFlags(actor).some(tag=>["cannot-hear","silenced","deaf"].includes(tag))) return 0;
     const penumbral = matching.includes("allods-penumbral-vision");
     const sensitive = matching.includes("allods-light-sensitive");
-    if (!penumbral && !sensitive) return;
+    if (sensitive && penalty===0) return -1;
+    if (sensitive && penalty===-2) return 0;
+    if (sensitive && penalty===-4) return penumbral?0:-1;
+    return penalty<0 && penumbral ? Math.min(0,penalty+2) : penalty;
+  };
+  Hooks.on("swadeBetterCombatIlluminationPenalty",(actor,penalty,_source,_target,result)=>{
+    result.value = visionPenalty(actor,penalty);
+  });
+  const vision = (actor,_trait,roll,modifiers,options={}) => {
+    if (options.betterCombatAutomaticIllumination) return;
     const illumination = CONFIG.SWADE.rollModifiers.illumination.modifiers;
     const labels = Object.entries(illumination).flatMap(([key,mod])=>[[mod.label,key],[game.i18n.localize(mod.label),key]]);
+    if (options.effectFlags?.includes("sight") && options.effectFlags.includes("bright-light") && visionPenalty(actor,0)<0) {
+      const legacy = activeEffects(actor).some(effect=>effect.flags[EFFECTS]?.tags?.includes("allods-light-sensitive") && effect.system.changes.length);
+      if (!legacy) modifiers.push({label:"Light Sensitive",value:-1});
+    }
     for (const modifier of modifiers) {
       const level = labels.find(([label])=>modifier.label===label)?.[1];
       if (!level || modifier.value>=0) continue;
-      const value = sensitive && level==="dim" ? 0 : sensitive && level==="dark" ? -1 : Number(modifier.value);
-      modifier.value = Math.min(0,value+(penumbral?2:0));
+      modifier.value = visionPenalty(actor,Number(modifier.value));
     }
   };
   Hooks.on("swadePreRollSkill",vision);

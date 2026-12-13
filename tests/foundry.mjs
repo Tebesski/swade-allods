@@ -20,7 +20,13 @@ try {
   await page.waitForFunction(()=>globalThis.game?.ready);
   const reload = await page.evaluate(async id=>{
     if (game.world.id!=="templates-qa") throw new Error("Use a disposable QA world.");
-    if (game.modules.get(id)?.active) return false;
+    if (game.modules.get(id)?.active) {
+      const noCanvas = game.settings.get("core","noCanvas");
+      const toolsActive = game.modules.get("swade-tools")?.active;
+      if (!noCanvas) await game.settings.set("core","noCanvas",true);
+      if (toolsActive) await game.settings.set("core","moduleConfiguration",{...game.settings.get("core","moduleConfiguration"),"swade-tools":false});
+      return !noCanvas || toolsActive;
+    }
     const mod = game.modules.get(id);
     if (!mod) throw new Error("Missing SWADE Allods module.");
     const config = {};
@@ -62,6 +68,60 @@ try {
   assert.equal(equipment,58);
   assert.deepEqual(otherCounts,expected);
   console.log("PASS all compendiums, document schemas and local UUID links");
+  const lineages = await page.evaluate(async()=>{
+    const qa = allodsQA, settings = "swade-allods";
+    const {configureAncestry,adaptationBonus} = await import("/modules/swade-allods/scripts/ancestry-choices.mjs");
+    const setup = foundry.applications.api.DialogV2;
+    const add = async (label,type="ancestries")=>{
+      const actor = await Actor.create({name:`QA ${label}`,type:"character"});
+      qa.actors.push(actor);
+      const [item] = await actor.createEmbeddedDocuments("Item",[qa.docs[type].find(item=>item.name===label).toObject()]);
+      return {actor,item};
+    };
+    const waitFor = async condition=>{
+      for (let i=0;i<80 && !condition();i++) await new Promise(resolve=>setTimeout(resolve,50));
+      if (!condition()) throw new Error("Ancestry grants did not finish.");
+    };
+    const o = await add("Orc"), g = await add("Goblin"), l = await add("Lizardfolk"), giant = await add("Ogre");
+    const k = await add("Kobold"), zem = await add("The Arisen Zem"), a = await add("Allogene");
+    const h = await add("Human"), mino = await add("Minotaur");
+    await waitFor(()=>giant.actor.itemTypes.edge.some(item=>item.name==="Brawny") && l.actor.itemTypes.hindrance.length>=2 &&
+      k.actor.itemTypes.hindrance.length>=3 && a.actor.itemTypes.skill.length>=3 && mino.actor.itemTypes.hindrance.length>=2);
+    const prompt = setup.prompt;
+    try {
+      setup.prompt = async()=>{const form = new FormData(); form.set("male-orc","on"); return form;};
+      await configureAncestry(o.item);
+      await configureAncestry(o.item);
+      setup.prompt = async()=>{const form = new FormData(); form.set("territory","league"); return form;};
+      await configureAncestry(g.item);
+      setup.prompt = async()=>{const form = new FormData(); form.set("chilled","on"); return form;};
+      await configureAncestry(l.item);
+      setup.prompt = async({content})=>{const form = new FormData();
+        const panel = document.createElement("div"); panel.innerHTML=content;
+        for (const name of ["Notice","Stealth"]) form.append("skill",[...panel.querySelector('select[name="skill"]').options].find(option=>option.textContent===name).value);
+        return form;};
+      await configureAncestry(h.item);
+    } finally {setup.prompt=prompt;}
+    const advantage = giant.actor.itemTypes.edge.find(item=>item.name==="Brawny");
+    const sizes = [giant.actor.system.stats.size];
+    const effect = advantage.effects.contents[0];
+    await effect.update({disabled:true});
+    sizes.push(giant.actor.system.stats.size);
+    await effect.update({disabled:false});
+    sizes.push(giant.actor.system.stats.size);
+    const coreDie = actor=>actor.itemTypes.skill.filter(item=>["Notice","Stealth","Survival"].includes(item.name))
+      .map(item=>[item.name,item._source.system.die.sides]).sort((a,b)=>a[0].localeCompare(b[0]));
+    return {tusks:o.actor.itemTypes.weapon.map(item=>item.system.damage),fast:o.actor.itemTypes.edge.find(item=>item.name==="Fast Healer")?.effects.contents[0]?.system.changes[0].key,
+      goblin:[g.actor.system.stats.size,g.actor.itemTypes.hindrance.find(item=>item.name==="Outsider")?.system.isMajor],
+      lizard:[l.actor.system.stats.toughness.armor,l.actor.itemTypes.weapon.length,l.actor.effects.some(effect=>effect.getFlag(settings,"coldBlooded"))],
+      ogre:[giant.actor._source.system.attributes.strength.die.sides,...sizes], kobold:[k.actor.system.pace.ground,k.actor.system.pace.running.mod],
+      allogene:coreDie(a.actor),human:coreDie(h.actor),zem:zem.actor._source.system.attributes.spirit.die.sides,
+      minotaur:[mino.actor.system.attributes.smarts.effects.find(effect=>effect.label==="Minotaur")?.value,mino.actor.itemTypes.weapon.length],
+      climate:[adaptationBonus({since:0,level:0,active:true},8*86400),adaptationBonus({since:0,level:6,active:false},2*86400)]};
+  });
+  assert.deepEqual(lineages,{tusks:["@str+d4"],fast:"system.stats.globalMods.trait",goblin:[-1,true],lizard:[4,2,true],ogre:[6,2,0,2],kobold:[7,1],
+    allogene:[["Notice",6],["Stealth",6],["Survival",6]],human:[["Notice",6],["Stealth",6]],zem:6,minotaur:[-2,1],climate:[6,4]});
+  console.log("PASS ancestry fixed grants, choices, climate, natural weapons, armor and Brawny sizing");
   const profiles = await page.evaluate(async()=>{
     const qa = allodsQA, pack = game.packs.get("swade-allods.powers");
     const powers = game.modules.get("swade-better-powers").api;
@@ -215,6 +275,78 @@ try {
   await eligible.evaluate(button=>button.click());
   await page.waitForFunction(id=>game.messages.get(id)?.flags["swade-allods"]?.freeSettingReroll,fetish.allowed);
   console.log("PASS Potent Fetish on selected Anima Shaping casts and the Sparkle timed gear effect");
+
+  const nature = await page.evaluate(async ({ID,POWERS})=>{
+    const qa = allodsQA;
+    const {configureNatureBond} = await import("/modules/swade-allods/scripts/setting-automation.mjs");
+    const {grantPowerPoints} = await import("/modules/swade-allods/scripts/power-advancement.mjs");
+    const {powerDuration} = await import("/modules/swade-better-powers/scripts/cast-results.mjs");
+    const {castingPenalty} = await import("/modules/swade-better-powers/scripts/power-rules.mjs");
+    const bond = qa.bond = await qa.add(qa.medic,"edges","Nature Bond");
+    const points = await qa.add(qa.medic,"edges","Power Points");
+    const other = qa.medic.itemTypes.power.find(power=>power.name==="Sense Beings");
+    const droai = Object.values(qa.medic.flags[POWERS].spellcastingEntries).find(entry=>entry.arcane==="Droai");
+    const prompt = foundry.applications.api.DialogV2.prompt;
+    try {
+      foundry.applications.api.DialogV2.prompt = async()=>{const form = new FormData();
+        form.append("power",qa.castPower.id); form.append("power",other.id); form.set("bond","attuned"); return form;};
+      await configureNatureBond(bond);
+      foundry.applications.api.DialogV2.prompt = async()=>{const form = new FormData();
+        form.append("power",qa.castPower.id); form.append("power",other.id); form.set("bond","beast-master"); return form;};
+      await configureNatureBond(bond);
+      if (bond.getFlag(ID,"natureBond").mode!=="attuned") throw new Error("Nature Bond changed its saved specialization.");
+      foundry.applications.api.DialogV2.prompt = async()=>{const form = new FormData(); form.set("entry",droai.id); return form;};
+      await grantPowerPoints(points);
+      const penalty = castingPenalty(qa.castPower,5);
+      await points.delete();
+      const restoredPenalty = castingPenalty(qa.castPower,5);
+      const extended = await qa.add(qa.medic,"edges","Extended Cast");
+      const chosen = await qa.add(qa.medic,"powers","Ward");
+      await chosen.update({"system.duration":"5 rounds"});
+      const duration = powerDuration(chosen);
+      await extended.delete();
+      const [short] = await qa.medic.createEmbeddedDocuments("Item",[qa.docs.hindrances.find(item=>item.name==="Short-Lived Magic (Major)").toObject()]);
+      const cap = {seconds:null};
+      Hooks.callAll("swadeBetterPowersMaintenanceLimit",qa.medic,null,cap);
+      await short.delete();
+      const copy = async name=>{
+        const old = game.messages.get(name);
+        const flags = foundry.utils.deepClone(old.flags);
+        Object.assign(flags[ID] ??= {},{freeSettingReroll:null});
+        flags[POWERS].powerCast.id = foundry.utils.randomID();
+        return (await Roll.fromData(old.significantRoll.toJSON()).toMessage({speaker:old.speaker,flavor:"QA Nature Bond",flags})).id;
+      };
+      const history = game.messages.filter(message=>message.flavor==="QA Fetish Casting");
+      const suitable = history.find(message=>message.flags[POWERS].powerCast.itemUuid===qa.castPower.uuid);
+      const unsuitable = history.find(message=>message.flags[POWERS].powerCast.itemUuid!==qa.castPower.uuid);
+      return {good:await copy(suitable.id),bad:await copy(unsuitable.id),penalty,restoredPenalty,duration,cap};
+    } finally {foundry.applications.api.DialogV2.prompt=prompt;}
+  },{ID,POWERS});
+  assert.deepEqual([nature.penalty,nature.restoredPenalty,nature.duration,nature.cap.seconds],[-2,-3,{value:10,units:"rounds"},60]);
+  const attuned = page.locator(`#chat [data-message-id="${nature.good}"]`).getByRole("button",{name:"Free Reroll · Nature Bond"});
+  await attuned.waitFor();
+  assert.equal(await page.locator(`#chat [data-message-id="${nature.bad}"]`).getByRole("button",{name:"Free Reroll · Nature Bond"}).count(),0);
+  await attuned.evaluate(button=>button.click());
+  await page.waitForFunction(id=>game.messages.get(id)?.flags["swade-allods"]?.freeSettingReroll?.startsWith("nature-bond-"),nature.good);
+  assert.equal(await page.locator(`#chat [data-message-id="${nature.good}"]`).getByRole("button",{name:"Free Reroll · Nature Bond"}).count(),0);
+  const beast = await page.evaluate(async()=>{
+    const qa = allodsQA;
+    const prompt = foundry.applications.api.DialogV2.prompt;
+    const {configureNatureBond} = await import("/modules/swade-allods/scripts/setting-automation.mjs");
+    const companion = await Actor.create({name:"QA Beast Companion",type:"npc",system:{wildcard:false}});
+    qa.actors.push(companion);
+    const bond = await qa.add(qa.boltActor,"edges","Nature Bond");
+    try {
+      foundry.applications.api.DialogV2.prompt = async()=>{const form = new FormData(); form.set("bond","beast-master"); return form;};
+      await configureNatureBond(bond);
+      foundry.applications.api.DialogV2.prompt = async()=>{const form = new FormData(); form.set("companion",companion.uuid); return form;};
+      const [edge] = await qa.boltActor.createEmbeddedDocuments("Item",[{name:"Beast Master",type:"edge",system:{swid:"beast-master"}}]);
+      for (let index=0;index<60 && !edge.getFlag("swade-allods","beastCompanion");index++) await new Promise(resolve=>setTimeout(resolve,50));
+      return [companion.isWildcard,edge.getFlag("swade-allods","beastCompanion")===companion.uuid];
+    } finally {foundry.applications.api.DialogV2.prompt=prompt;}
+  });
+  assert.deepEqual(beast,[true,true]);
+  console.log("PASS Nature Bond choices, limited rerolls, Wild Card companions and casting advancement");
 
   const revised = await page.evaluate(async ({ID,POWERS})=>{
     const qa = allodsQA;
@@ -429,7 +561,7 @@ try {
     const qa = globalThis.allodsQA;
     if (game.combats.has(qa?.combat?.id)) await qa.combat.delete();
     if (game.combats.has(qa?.powerCombat?.id)) await qa.powerCombat.delete();
-    const messages = game.messages.filter(message=>/QA Faith's Favoured|QA Fetish Casting/.test(message.flavor)).map(message=>message.id);
+    const messages = game.messages.filter(message=>/QA Faith's Favoured|QA Fetish Casting|QA Nature Bond/.test(message.flavor)).map(message=>message.id);
     if (messages.length) await ChatMessage.deleteDocuments(messages);
     for (const actor of qa?.actors ?? []) await actor.delete();
   }).catch(()=>{});

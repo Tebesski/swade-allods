@@ -36,8 +36,6 @@ const edgeEffects = {
   "favored-enemy":[trait(2,rollFlag("favored-enemy-lore"))],
   "law-enforcement":[skill("Eloquence",2,rollFlag("law-enforcement-reputation")),
     skill("Intimidation",2,rollFlag("law-enforcement-reputation")),skill("Common Knowledge",2,rollFlag("law-enforcement-lore"))],
-  "street-fighter":[row("sbe.targetRoll.gangUpDefend",-99,"add",rollFlag("melee"))],
-  "two-weapons-fighter":[skill("Fighting",1,rollFlag("fighting-with-two-weapons")),trait(1,rollFlag("two-weapons-disarm"))],
   opportunistic:[trait(2,rollFlag("joker")),row("system.stats.globalMods.damage",2,"add",rollFlag("joker"))],
   savagery:[row("system.stats.globalMods.damage",2,"add",rollFlag("wild-attack"))],
   "workshop-maestro":[skill("Crafting",2,rollFlag("superior-workshop"))],
@@ -53,15 +51,18 @@ const edgeEffects = {
 };
 
 // Core and Companion entries keep their setting text while relying on the source books for automation.
-const publishedEdges = new Set(["new-powers","power-points","improvisational-fighter","rapid-recovery","battle-mage",
+const publishedEdges = new Set(["improvisational-fighter","rapid-recovery","battle-mage",
   "light-protects","templar-barrier","animalist","archmage","conjurer","illusionist","deadly-illusion","master-of-illusion",
   "master-summoner","ferocious-summoning","familiar","favored-enemy","favored-terrain","magical-heirloom","sneak-attack"]);
 const publishedHindrances = new Set(["doomed","grim","armour-interference"]);
 const edgeControls = {"potent-fetish":"Configure Potent Fetish","radiation-blast":"Radiation Blast",
   "radiation-healing":"Radiation Healing","radiation-broadcast":"Place Radiation Broadcast","rage":"Toggle Rage",
-  "gallows-humour":"Roll Fear with Eloquence"};
+  "gallows-humour":"Roll Fear with Eloquence","nature-bond":"Configure Nature Bond","mana-tech-augmentation":"Choose Installed Augment",
+  "power-points":"Grant Power Points","new-powers":"Learn Three Powers","mana-conduit":"Recover PP with Benny"};
 const runtimeEdges = new Set(["faith-s-favoured","potent-fetish","take-the-hit","fast-and-silent","tooth-and-nail",
-  "close-quarters-combat","radiation-healing","radiation-blast","radiation-broadcast","street-fighter","rage","gallows-humour"]);
+  "close-fighting","close-quarters-combat","radiation-healing","radiation-blast","radiation-broadcast","street-fighter","rage",
+  "gallows-humour","nature-bond","scamper","two-weapons-fighter","good-memory-improved","remember-your-duty","courage","free-of-influence",
+  "extended-cast","power-points","new-powers","mana-conduit","mana-tech-augmentation"]);
 
 const flagsHelp = rules => {
   const list = new Set();
@@ -81,8 +82,9 @@ export function buildEdges() {
     const key = slug(name).replace(/$/, name.endsWith("+") ? "-improved" : "");
     const published = publishedEdges.has(key);
     const rules = published ? [] : edgeEffects[key] ?? [];
-    const tags = ["astral-tolerant","penumbral-vision"].includes(key) ? [`allods-${key}`] : [];
-    const effects = rules.length || tags.length ? [transferable(name,rules,tags)] : [];
+    const tags = ["astral-tolerant","penumbral-vision","deep-kobold","street-fighter","two-weapons-fighter"].includes(key) ? [`allods-${key}`] : [];
+    const effects = rules.length || tags.length ? [effectData(name,{transfer:true,rules,tags,
+      ...(key==="deep-kobold" && {statuses:["blind"]})})] : [];
     const extra = key === "rage" ? `<p>Apply ${link("effects","rage","Rage")} when the character enters Rage.</p>` : "";
     const control = edgeControls[key];
     const controlText = control ? `<p>On an owned Edge sheet, open <strong>${control}</strong> from the header menu.</p>` : "";
@@ -98,7 +100,8 @@ function hindranceRules(name, major) {
   const magnitude = major ? 4 : 2;
   return {
     "addictive-personality":[trait(-2,versus("addiction"))],
-    bigot:[skill("Eloquence",-magnitude,rollFlag("bigotry-target"))],
+    bigot:[skill("Eloquence",-magnitude,rollFlag("bigotry-target")),
+      skill("Notice",-magnitude/2,all(rollFlag("bigotry-target"),rollFlag("psychological-evaluation")))],
     rebellious:[skill("Eloquence",-2,rollFlag("authority-figure"))],
     technophobia:[trait(-4,rollFlag("modern-technology"))],
     branded:[skill("Eloquence",-2)],
@@ -109,7 +112,6 @@ function hindranceRules(name, major) {
     "low-class":[skill("Eloquence",-2,rollFlag("outside-own-class"))],
     amorous:[trait(-2,rollFlag("resist-attractive-test"))],
     "arcane-sensitivity":[trait(-magnitude,has("opposed","power"))],
-    "light-sensitive":[trait(-1,all(rollFlag("bright-light"),rollFlag("sight")))],
     doomed:[trait(-2,rollFlag("soak"))],
     fearful:[trait(-magnitude,rollFlag("fear"))],
     "not-so-chosen-one":[...["agility","smarts","spirit","strength","vigor"].map(name=>attr(name,4,"wild-die.sides","override")),
@@ -133,10 +135,11 @@ export function buildHindrances() {
       const tags = key === "astral-intolerant" ? [`allods-${key}-${level}`] : key==="light-sensitive" ? ["allods-light-sensitive"] : [];
       const toggle = {allergy:`allergy-exposure-${level}`,talisman:`talisman-missing-${level}`,
         superstitious:"superstitious-focus-disturbed","terminally-ill":"terminal-illness-symptomatic"}[key];
-      const usage = toggle ? `<p>Apply ${link("effects",toggle,"the situational effect")} when it applies. Disable or remove it when the situation changes.</p>` : "";
+      const usage = key==="terminally-ill" ? "<p>Open <strong>Draw Session Card</strong> from this owned Hindrance at the start of a session.</p>"
+        : toggle ? `<p>Apply ${link("effects",toggle,"the situational effect")} when it applies. Disable or remove it when the situation changes.</p>` : "";
       item("hindrances",display,"hindrance",{description:html(body)+usage+flagsHelp(rules),severity:level,major},{
         key:`${key}-${level}`,group:major ? "Major" : "Minor",
-        meta:{automation:{published,effect:Boolean(rules.length || tags.length || toggle),runtime:key==="fear-of-death" || key==="spirit-s-fit"}},
+        meta:{automation:{published,effect:Boolean(rules.length || tags.length || toggle),runtime:["fear-of-death","spirit-s-fit","terminally-ill","short-lived-magic","light-sensitive"].includes(key)}},
         effects:rules.length || tags.length ? [transferable(display,rules,tags)] : []});
     }
   }
@@ -151,26 +154,27 @@ const natural = {
   "ogre-jaws":["Ogre Jaws","d6"]
 };
 const ancestryOptions = {
-  orc:{weapons:[], grants:["Fast Healer"],rules:[vigorAgainst(1,"poison")]},
+  orc:{grants:["Fast Healer"],rules:[vigorAgainst(1,"poison")]},
   "half-orc":{grants:["Fast Healer","Outsider (Minor)"]},
-  "the-arisen-zem":{grants:["Outsider (Minor)"],rules:[skill("Eloquence",-4), attr("smarts",6,"die.sides","upgrade"),attr("spirit",6,"die.sides","upgrade")]},
+  "the-arisen-zem":{grants:["Outsider (Minor)"],startingAttributes:{smarts:6,spirit:6},rules:[skill("Eloquence",-4)]},
   goblin:{grants:["Small","Danger Sense","Alertness"]},
   allogene:{startingSkills:{"Stealth":6,"Survival":6,"Notice":6}},
-  minotaur:{weapons:["minotaur-horns"],grants:["Outsider (Major)","Mean"],rules:[trait(-1,rollFlag("smarts"))]},
+  minotaur:{weapons:["minotaur-horns"],grants:["Outsider (Major)","Mean"],rules:[attr("smarts",-2,"die.modifier")]},
   kobold:{weapons:["kobold-claws"],grants:["Outsider (Major)","Scavenger","Yellow","Greedy"],
     rules:[skill("Athletics",2,rollFlag("climbing")),vigorAgainst(4,"poison","disease"),
       row("system.pace.ground",1),row("system.pace.running.mod",1)]},
   lizardfolk:{weapons:["lizardfolk-fangs","lizardfolk-claws"],grants:["Outsider (Major)","Alertness","Arrogant"],
     rules:[row("system.stats.toughness.armor",4)]},
   ogre:{weapons:["ogre-jaws"],grants:["Outsider (Major)","All Thumbs","Brawny"],
-    startingSkills:{"Intimidation":6},rules:[attr("strength",6,"die.sides","upgrade"),attr("vigor",6,"die.sides","upgrade"),
-      row("system.stats.size",1,"add",has("actor","brawny"))]}
+    startingAttributes:{strength:6,vigor:6},startingSkills:{"Intimidation":6},
+    rules:[row("system.stats.size",1,"add",has("actor","allods-active-brawny"))]}
 };
+const configuredAncestries = new Set(["human","hadaganian","half-orc","orc","the-arisen-zem","goblin","lizardfolk"]);
 export function buildAncestries() {
   const races = raw("Races");
   const definitions = sections(races).filter(section => section.style === "=");
   for (const [key,[name,die,description = ""]] of Object.entries(natural)) {
-    item("equipment",name,"weapon",{description:html(description), damage:`@str+${die}`, rangeType:0,
+    item("equipment",name,"weapon",{description:html(description), damage:`@str+${die}`, rangeType:0,equipStatus:3,
       actions:{trait:"Fighting",...(key==="minotaur-horns" ? {additional:{charge:{name:"Running Charge Damage",type:"damage",modifier:"4"}}} : {})}},
       {key,group:"Natural Weapons",flags:{[GRID]:{naturalWeapon:true,item:{bulk:{value:"0"}}}}});
   }
@@ -178,11 +182,11 @@ export function buildAncestries() {
     const {name} = section;
     const body = races.slice(races.indexOf("\n",races.indexOf("\n",section.index)+1),definitions[index+1]?.index);
     const key = slug(name);
-    const {startingSkills, grants = [], weapons = [], rules = []} = ancestryOptions[key] ?? {};
-    const description = html(body) + (key==="orc" ? `<p>For a male Orc, add ${link("equipment","orc-tusks","Orc Tusks")}.</p>` : "");
+    const {startingSkills, startingAttributes, grants = [], weapons = [], rules = []} = ancestryOptions[key] ?? {};
+    const description = html(body) + (configuredAncestries.has(key)?"<p>Open <strong>Ancestry Setup</strong> from the owned ancestry’s sheet menu to record choices and use its available controls.</p>":"");
     item("ancestries",name,"ancestry",{description,grants:weapons.map(weapon=>({uuid:uuid("equipment",weapon),name:natural[weapon][0]}))},
-      {effects:rules.length ? [transferable(name,rules,key==="kobold" ? ["allods-penumbral-vision"] : [])] : [],
-        meta:{ancestry:{startingSkills,grants}}});
+      {effects:rules.length ? [effectData(name,{transfer:true,rules,tags:key==="kobold" ? ["allods-penumbral-vision"] : [],metadata:{ancestryRule:key}})] : [],
+        meta:{ancestry:{startingSkills,startingAttributes,grants,configurable:configuredAncestries.has(key)}}});
   }
 }
 
@@ -231,7 +235,7 @@ export function buildCharacterEffects() {
   template("Allergy Exposure (Major)",{rules:[row("system.stats.globalMods.trait",-4)]});
   template("Superstitious: Focus Disturbed",{rules:[row("system.stats.globalMods.trait",-1)]});
   template("Terminal Illness: Symptomatic",{rules:[row("system.stats.globalMods.trait",-1)]});
-  template("Cold-Blooded: Chilled",{rules:[trait(-1,any(linked("agility"),linked("strength"),linked("vigor")))]});
+  template("Cold-Blooded: Chilled",{rules:[trait(-1,all(rollFlag("attribute"),any(rollFlag("agility"),rollFlag("strength"),rollFlag("vigor"))))]});
   template("Talisman Missing (Minor)",{rules:[trait(-2,rollFlag("power"))]});
   template("Talisman Missing (Major)",{rules:[trait(-4,rollFlag("power"))]});
   template("Armour Interference",{rules:[trait(-4,rollFlag("power"))]});

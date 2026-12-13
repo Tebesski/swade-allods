@@ -13,6 +13,9 @@ import {installMindRidingRecovery, manageForceField, mindRidingInjury} from "./p
 import {crafting, installObjectIntegrity} from "./crafting.mjs";
 import {installAugments} from "./augment.mjs";
 import {installPowerModifiers} from "./power-modifier-runtime.mjs";
+import {installAncestryChoices} from "./ancestry-choices.mjs";
+import {installPowerEdgeRules} from "./power-edge-rules.mjs";
+import {installPowerAdvancement} from "./power-advancement.mjs";
 
 Hooks.once("init",installCharacterHooks);
 Hooks.once("ready",()=>{
@@ -30,6 +33,12 @@ Hooks.once("setup",()=>{
   installObjectIntegrity();
   installAugments();
   installPowerModifiers();
+  if (game.modules.get("swade-better-combat")?.active) {
+    void import("./combat-edges.mjs").then(({installCombatEdges})=>installCombatEdges()).catch(report);
+  }
+  installAncestryChoices();
+  installPowerEdgeRules();
+  installPowerAdvancement();
   game.modules.get(ID).api = Object.freeze({applyEffect, arcaneCheck, desperateAttack, dumbLuck, enableBulk,
     configureFetish, crafting, expose, hasGearControls, heal, manaCheck, manaDamage, openEquipmentBuilder, openGearControls, relief,
     manageForceField, mindRidingInjury, report, resolveMirrorImage, restore, toggleManaPower, touchDelivery, useItemRule});

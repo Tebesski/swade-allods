@@ -5,6 +5,42 @@ const serial = queue();
 const mutation = item=>flag(item,"augment");
 const installed = item=>flag(item,"augmentInstalled")===true;
 
+function checkCapacity(patient,config,key) {
+  const spent = patient.items.reduce((total,item)=>total+(installed(item)?Number(mutation(item)?.cost ?? 0):0),0);
+  const limit = Number(patient.system.attributes.vigor.die.sides);
+  if (spent+config.cost>limit) throw new Error(`Installing this augment would exceed ${patient.name}’s Augment Limit of ${limit}.`);
+  if ((flag(patient,"rejectedAugments") ?? []).includes(key)) throw new Error("The patient has already rejected this type of implant.");
+}
+
+async function grantAugment(edge) {
+  const actor = edge.actor;
+  requireOwner(actor);
+  if (flag(edge,"grantedAugment")) throw new Error("This copy of Mana-tech Augmentation already granted its implant.");
+  const pack = game.packs.get(`${ID}.gear`);
+  const entries = (await pack.getIndex({fields:[`flags.${ID}.augment`]})).filter(entry=>mutation(entry)?.cost<=1)
+    .sort((a,b)=>a.name.localeCompare(b.name));
+  const form = await dialog().prompt({window:{title:"Choose Mana-tech Augment"},rejectClose:false,
+    content:`<label>Augment <select name="augment">${entries.map(entry=>`<option value="${entry._id}">${escape(entry.name)}</option>`).join("")}</select></label>
+      <label><input type="checkbox" name="approved" required> The character meets this augment’s requirements</label>`,
+    ok:{label:"Grant Installed Augment",callback:(_event,button)=>new FormData(button.form)}});
+  if (!form?.has("approved")) return;
+  await serial(actor.uuid,async()=>{
+    if (flag(edge,"grantedAugment") || !actor.items.has(edge.id)) return;
+    const id = form.get("augment");
+    if (!entries.some(entry=>entry._id===id)) throw new Error("Choose an eligible augment.");
+    const document = await pack.getDocument(id);
+    checkCapacity(actor,mutation(document),flag(document,"key"));
+    const source = document.toObject();
+    source.folder = null;
+    source.flags[ID].augmentInstalled = true;
+    source.flags[ID].augmentGrant = edge.id;
+    if (document.system.equippable || document.type==="weapon") source.system.equipStatus = 3;
+    for (const effect of source.effects) effect.disabled = false;
+    const [granted] = await actor.createEmbeddedDocuments("Item",[source]);
+    if (granted) await edge.setFlag(ID,"grantedAugment",granted.id);
+  });
+}
+
 async function surgery(item) {
   const patient = item.actor;
   requireOwner(patient);
@@ -23,12 +59,7 @@ async function surgery(item) {
   if (!data?.has("facility")) return;
   return serial(patient.uuid,async()=>{
     if (removing!==installed(item)) return;
-    if (!removing) {
-      const spent = patient.items.reduce((total,item)=>total+(installed(item)?Number(mutation(item)?.cost ?? 0):0),0);
-      const limit = Number(patient.system.attributes.vigor.die.sides);
-      if (spent+config.cost>limit) throw new Error(`The surgery would exceed this patient’s Augment Limit of ${limit}.`);
-      if ((flag(patient,"rejectedAugments") ?? []).includes(flag(item,"key"))) throw new Error("The patient has already rejected this type of implant.");
-    }
+    if (!removing) checkCapacity(patient,config,flag(item,"key"));
     const roll = await surgeon.rollSkill(medicine.id,{flavour:`${removing?"Remove":"Install"} ${item.name} · ${patient.name}`,
       additionalMods:[{label:"Augment and lab",value:Number(data.get("lab"))-config.cost}],effectFlags:["augment-surgery","medical"]});
     if (!roll) return;
@@ -53,6 +84,9 @@ async function surgery(item) {
 export function installAugments() {
   Hooks.on("getHeaderControlsApplicationV2",(app,controls)=>{
     const item = app.document;
+    if (item?.actor?.isOwner && flag(item,"key")==="mana-tech-augmentation") {
+      controls.push({action:"allodsGrantAugment",icon:"fa-solid fa-screwdriver-wrench",label:"Choose Installed Augment",onClick:()=>void grantAugment(item).catch(report)});
+    }
     if (!mutation(item) || !item.actor?.isOwner) return;
     controls.push({action:"allodsSurgery",icon:"fa-solid fa-screwdriver-wrench",label:"Augment Surgery",onClick:()=>void surgery(item).catch(report)});
   });
