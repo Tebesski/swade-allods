@@ -458,6 +458,24 @@
       "documents": ["powers.Item.945affc6687b4fd1"]
     },
     {
+      "id": "power-gauntlet-batteries",
+      "rule": "Power Gauntlet · Batteries and Amplification",
+      "status": "assisted",
+      "source": "content/Power Gauntlet.md, Amplification, Charge and Power Supply",
+      "implementation": "Better Combat owns the shared power pool and prices the named actions. The Mana Batteries macro manages the two cells within that pool, returns their remaining charge on removal and redeems one prepaid charger credit per charge. The Amplification macro uses Better Combat’s three-charge action and applies a five-round effect that can be ended early. Linked damage uses the Amplification state from the attack.",
+      "reason": "Better Combat supplies one installed pack slot, so the macro maps two individual cells to that slot and drains Bay 1 first. The gauntlet starts unloaded. Buy charger credits at the table and account for the battery change in normal action declarations.",
+      "documents": ["equipment.Item.a044ab4702b1540e", "gear.Item.ae2a69ba370263f0", "gear.Item.ec9ebe18746b28d2", "gear.Item.8b99137c2a89f175"]
+    },
+    {
+      "id": "power-gauntlet-discharge",
+      "rule": "Power Gauntlet · Stun and Repulse",
+      "status": "assisted",
+      "source": "content/Power Gauntlet.md, Stun, Repulse and Combined Discharge",
+      "implementation": "Better Combat binds the costs of 2, 1 and 3 charges to the named Fighting actions. It validates power before the roll and commits the charge before publishing the result, including on a miss. The GM can request Vigour from the final attack card with the raise penalty and apply Stunned from a failed result card. Linked damage that inflicts Shaken or Wounds rolls the Size-adjusted Repulse distance and offers the GM a forced displacement button.",
+      "reason": "The declaration locks in before Fighting. Better Combat commits charges after dice generation and before publishing the result. Use the final attack and resistance cards after rerolls. The GM handles obstructed displacement and can reverse the condition or movement separately from damage undo.",
+      "documents": ["equipment.Item.a044ab4702b1540e"]
+    },
+    {
       "id": "compendium-source-review",
       "rule": "Import audit · Coverage and representation",
       "status": "assisted",

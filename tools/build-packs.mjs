@@ -10,6 +10,7 @@ import {buildAncestries, buildCharacterEffects, buildEdges, buildHindrances, bui
 import {buildEquipment} from "./equipment.mjs";
 import {buildGear} from "./gear.mjs";
 import {buildPowerEffects, buildPowers, buildSettingSkills} from "./powers.mjs";
+import {buildGauntletMacros, buildPowerGauntlet} from "./power-gauntlet.mjs";
 import {add, html, id, item, link, packs, raw, read, requireFoundry, root, sections, template, uuid} from "./source.mjs";
 
 const manifest = JSON.parse(read("module.json"));
@@ -30,6 +31,8 @@ buildMutations();
 buildCharacterEffects();
 buildEquipment();
 buildGear();
+buildPowerGauntlet();
+buildGauntletMacros();
 for (const key of Object.keys(accessories)) {
   const source = weaponAccessorySource(key);
   add("weapon-accessories",{...source,_id:id("weapon-accessories",key)});

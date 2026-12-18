@@ -1,0 +1,34 @@
+{
+  "_id": "ae2a69ba370263f0",
+  "name": "Empty Mana Battery",
+  "type": "gear",
+  "img": "icons/commodities/tech/battery-cell-square.webp",
+  "system": {
+    "swid": "empty-mana-battery",
+    "source": "Allods",
+    "description": "<p>Interchangeable 10-charge Mana Battery for the Power Gauntlet. Keep each cell as an individual item. Use the Mana Batteries macro to install, remove or recharge it. Better Combat tracks the live charge pool while installed.</p>",
+    "price": 420,
+    "quantity": 1,
+    "charges": {
+      "hasCharges": true,
+      "charges": [
+        {
+          "id": "manaCell",
+          "sort": 0,
+          "name": "Mana",
+          "value": 0,
+          "max": 10,
+          "rechargeType": "finite"
+        }
+      ]
+    }
+  },
+  "flags": {
+    "swade-allods": {
+      "key": "empty-mana-battery",
+      "device": "mana-battery",
+      "purchaseTier": "Everyday"
+    }
+  },
+  "effects": []
+}

@@ -1,0 +1,27 @@
+{
+  "_id": "8b99137c2a89f175",
+  "name": "Single Charge (via charger)",
+  "type": "gear",
+  "img": "icons/commodities/tech/battery-coil-tesla.webp",
+  "system": {
+    "swid": "single-charge-via-charger",
+    "source": "Allods",
+    "description": "<p>A purchased charger service. Each unit restores one charge to a Mana Battery through the Mana Batteries macro. This item represents the service purchased at the table.</p>",
+    "price": 170,
+    "quantity": 1
+  },
+  "flags": {
+    "swade-allods": {
+      "key": "single-charge-via-charger",
+      "purchaseTier": "Pocket Change"
+    },
+    "swade-grid-inventory": {
+      "item": {
+        "bulk": {
+          "value": "0"
+        }
+      }
+    }
+  },
+  "effects": []
+}

@@ -1,0 +1,129 @@
+{
+  "_id": "a044ab4702b1540e",
+  "name": "Power Gauntlet",
+  "type": "weapon",
+  "img": "icons/equipment/hand/gauntlet-armored-heavy-steel.webp",
+  "system": {
+    "swid": "power-gauntlet",
+    "source": "Allods",
+    "description": "<p>A reinforced mechanical gauntlet fitted with mana-powered kinetic amplifiers and discharge mechanisms. Originally developed for industrial demolition, its military adaptation allows the wielder to deliver devastating punches, incapacitate opponents and propel them backwards with concentrated kinetic discharges.</p>\n<table>\n<thead>\n<tr>\n<th>Statistic</th>\n<th>Value</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Damage</td>\n<td>Unarmed / d6+4 (Amplified)</td>\n</tr>\n<tr>\n<td>AP</td>\n<td>0</td>\n</tr>\n<tr>\n<td>Toughness</td>\n<td>10</td>\n</tr>\n<tr>\n<td>Bulk</td>\n<td>1</td>\n</tr>\n<tr>\n<td>Minimum Strength</td>\n<td>d4</td>\n</tr>\n<tr>\n<td>Charge Capacity</td>\n<td>20 (2 × 10)</td>\n</tr>\n<tr>\n<td>Mana-Tech</td>\n<td>Adept</td>\n</tr>\n<tr>\n<td>Purchase Tier</td>\n<td>8 — Investment</td>\n</tr>\n<tr>\n<td>Price</td>\n<td>40,000ℳ</td>\n</tr>\n</tbody>\n</table>\n<h3 id=\"amplification\">Amplification</h3>\n<p>Spend 3 charges as a free action. For the next 5 rounds, the gauntlet inflicts d6+4 damage instead of ordinary unarmed damage.</p>\n<h3 id=\"stun\">Stun</h3>\n<p>Spend 2 charges before making the Fighting roll. On a hit, the target must succeed at a Vigour roll (−2 with a raise on the attack) or become Stunned.</p>\n<h3 id=\"repulse\">Repulse</h3>\n<p>Spend 1 charge before making the Fighting roll. If the attack leaves the target Shaken or Wounded, push it directly away by d4″ minus its Size (d6″ with a raise on the attack), to a minimum of 0″.</p>\n<h3 id=\"combineddischarge\">Combined Discharge</h3>\n<p>Stun and Repulse may be activated simultaneously as part of the same attack, expending their combined charge cost. Both abilities may be used during Amplification. Charges must be expended before making the Fighting roll.</p>\n<h3 id=\"charge\">Charge</h3>\n<p>The gauntlet accommodates two interchangeable Mana Batteries, each holding 10 charges. Both batteries contribute to a shared pool. Replacing a battery requires an action. When depleted, the gauntlet functions as an ordinary unarmed attack. An ongoing Amplification remains active for its full duration.</p>\n<h3 id=\"powersupply\">Power Supply</h3>\n<table>\n<thead>\n<tr>\n<th>Item</th>\n<th>Purchase Tier</th>\n<th>Price</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Empty Mana Battery</td>\n<td>2</td>\n<td>420ℳ</td>\n</tr>\n<tr>\n<td>Charged Mana Battery (10 charges)</td>\n<td>4</td>\n<td>2,000ℳ</td>\n</tr>\n<tr>\n<td>Single Charge (via charger)</td>\n<td>1</td>\n<td>170ℳ</td>\n</tr>\n</tbody>\n</table><p>Use the Power Gauntlet · Mana Batteries macro to install cells and the Power Gauntlet · Amplification macro to activate the amplifiers. Better Combat’s Manage Charges panel shows the shared pool and pays for Stun Strike, Repulse Strike and Combined Discharge. The GM resolves Stun from the final attack card and applies damage through Better Effects for Repulse.</p>",
+    "notes": "Mana-Tech (Adept) · Toughness 10 · 20 charges (two 10-charge batteries)",
+    "damage": "@str",
+    "ap": 0,
+    "price": 40000,
+    "minStr": "d4",
+    "quantity": 1,
+    "rangeType": 0,
+    "actions": {
+      "trait": "Fighting",
+      "additional": {
+        "stun": {
+          "name": "Stun Strike (2 charges)",
+          "type": "trait",
+          "override": "Fighting",
+          "dice": 1,
+          "resourcesUsed": 0
+        },
+        "repulse": {
+          "name": "Repulse Strike (1 charge)",
+          "type": "trait",
+          "override": "Fighting",
+          "dice": 1,
+          "resourcesUsed": 0
+        },
+        "combined": {
+          "name": "Combined Discharge (3 charges)",
+          "type": "trait",
+          "override": "Fighting",
+          "dice": 1,
+          "resourcesUsed": 0
+        }
+      }
+    }
+  },
+  "flags": {
+    "swade-allods": {
+      "key": "power-gauntlet",
+      "device": "power-gauntlet",
+      "purchaseTier": "Investment",
+      "objectToughness": 10,
+      "manaTech": "Adept"
+    },
+    "swade-grid-inventory": {
+      "item": {
+        "bulk": {
+          "value": "1"
+        }
+      }
+    },
+    "swade-better-effects": {
+      "tags": [
+        "mana-tech",
+        "power-gauntlet"
+      ]
+    },
+    "swade-better-combat": {
+      "equipment": {
+        "powered": true,
+        "requiresPower": false,
+        "burnout": false,
+        "packs": [
+          {
+            "code": "allods-gauntlet-bays"
+          }
+        ],
+        "poweredActions": [
+          {
+            "id": "stun",
+            "name": "Stun Strike",
+            "cost": 2,
+            "action": "stun",
+            "trigger": "action",
+            "mode": "spend",
+            "automatic": true,
+            "burnout": false,
+            "pack": "allods-gauntlet-bays",
+            "behaviors": []
+          },
+          {
+            "id": "repulse",
+            "name": "Repulse Strike",
+            "cost": 1,
+            "action": "repulse",
+            "trigger": "action",
+            "mode": "spend",
+            "automatic": true,
+            "burnout": false,
+            "pack": "allods-gauntlet-bays",
+            "behaviors": []
+          },
+          {
+            "id": "combined",
+            "name": "Combined Discharge",
+            "cost": 3,
+            "action": "combined",
+            "trigger": "action",
+            "mode": "spend",
+            "automatic": true,
+            "burnout": false,
+            "pack": "allods-gauntlet-bays",
+            "behaviors": []
+          },
+          {
+            "id": "amplify",
+            "name": "Amplification",
+            "cost": 3,
+            "action": "amplify",
+            "trigger": "action",
+            "mode": "spend",
+            "automatic": true,
+            "burnout": false,
+            "pack": "allods-gauntlet-bays",
+            "behaviors": []
+          }
+        ]
+      }
+    }
+  },
+  "effects": []
+}
