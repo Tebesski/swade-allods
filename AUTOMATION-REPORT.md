@@ -49,8 +49,7 @@ Configured fields show what is present in the generated documents. The rule deci
 | Arcane Protection · Recipients and Greater | automated | Better Powers prices added recipients and gates Greater Arcane Protection behind Epic Mastery. The native roll dialog checks the number of selected recipients. The targeted effect applies 2 or 4 protection normally and 4 or 6 with the Greater modifier. Better Effects uses the highest active ward on applicable hostile casts and damage. | Fantasy Companion v1.1 Alpha local reference, Arcane Protection |
 | Shared Power Modifiers · Costs, effects and damage properties | assisted | Eligible Allods casts use Better Powers choices for Armor Piercing, Heavy Weapon, Range, Glow or Shroud, Hinder or Hurry, Hasty, Selective, Fatigue, Lingering Damage and Change Trapping. The native dialog prices and checks the total, spends it on success or up to 1 PP on failure, and keeps the No PP penalty workflow. Healing and Accelerated Recovery use their own treatment costs. The cast card projects AP and Heavy Weapon, records the changed trapping tag, exposes temporary target effects, caps Fatigue before Incapacitation and schedules approved lingering damage for the recipient’s next turn. | Powers.lk, New Modifiers (the two embedded pages omitted from the Markdown export) |
 | Relief · Additional Recipients | assisted | Better Powers bundles the recipient count at +1 PP each, and the Relief workflow offers the chosen condition removal or Numb effect for each recipient. | Setting rules.md, Relief |
-| Power Gauntlet · Batteries and Amplification | assisted | Better Combat owns the shared power pool and prices the named actions. The Mana Batteries macro manages the two cells within that pool, returns their remaining charge on removal and redeems one prepaid charger credit per charge. The Amplification macro uses Better Combat’s three-charge action and applies a five-round effect that can be ended early. Linked damage uses the Amplification state from the attack. | content/Power Gauntlet.md, Amplification, Charge and Power Supply |
-| Power Gauntlet · Stun and Repulse | assisted | Better Combat binds the costs of 2, 1 and 3 charges to the named Fighting actions. It validates power before the roll and commits the charge before publishing the result, including on a miss. The GM can request Vigour from the final attack card with the raise penalty and apply Stunned from a failed result card. Linked damage that inflicts Shaken or Wounds rolls the Size-adjusted Repulse distance and offers the GM a forced displacement button. | content/Power Gauntlet.md, Stun, Repulse and Combined Discharge |
+| Power Glove · Standalone macros | assisted | The three imports in imports/power-glove apply a five-round effect scoped to a single weapon tagged power-glove, apply the native Stunned status, and post the Size-adjusted Repulse distance to chat. Amplification is stored on the wielder because SWADE tracks expiry for actor effects and resolves its weapon override by item ID. | Power Glove macro revision, 2026-12-19 |
 | Import audit · Coverage and representation | assisted | Compared the export’s named powers, Edges, Hindrances, gear, equipment, backgrounds and skills with the installed packs. Verified stable document IDs; Scope and Weapon Gimble are in the separate accessory pack, and shield damage is a native Bash action. | Setting rules.md, full export |
 
 ## Manual, partial and blocked rules
@@ -93,8 +92,7 @@ Configured fields show what is present in the generated documents. The rule deci
 | Blast and Burst · Damage, templates and Push | assisted | The GM confirms affected targets and movement against walls or terrain, and chooses whether a Burst deals nonlethal damage. Changed template geometry comes from the Allods compendium copies. | Fantasy Companion v1.1 Alpha local reference, Blast and Burst; Powers.lk, New Modifiers |
 | Shared Power Modifiers · Costs, effects and damage properties | assisted | The caster or GM confirms that a target was affected before applying a modifier. Declare limited-free-action use, physical trapping interactions, and Selective exceptions for persistent terrain or objects at the table. Glow uses a preset color. For a power whose base damage is a complex expression or has no combat turn, confirm the follow-up damage and timing. Existing Allods-linked core powers receive eligible choices through the native casting integration. | Powers.lk, New Modifiers (the two embedded pages omitted from the Markdown export) |
 | Relief · Additional Recipients | assisted | Confirm affected recipients and whether a condition is sustained by an ongoing effect. | Setting rules.md, Relief |
-| Power Gauntlet · Batteries and Amplification | assisted | Better Combat supplies one installed pack slot, so the macro maps two individual cells to that slot and drains Bay 1 first. The gauntlet starts unloaded. Buy charger credits at the table and account for the battery change in normal action declarations. | content/Power Gauntlet.md, Amplification, Charge and Power Supply |
-| Power Gauntlet · Stun and Repulse | assisted | The declaration locks in before Fighting. Better Combat commits charges after dice generation and before publishing the result. Use the final attack and resistance cards after rerolls. The GM handles obstructed displacement and can reverse the condition or movement separately from damage undo. | content/Power Gauntlet.md, Stun, Repulse and Combined Discharge |
+| Power Glove · Standalone macros | assisted | The table spends charges and resolves Vigour separately. Run Repulse after qualifying damage and move the target at the table. The macros do not use the Allods runtime. | Power Glove macro revision, 2026-12-19 |
 | Import audit · Coverage and representation | assisted | Combat Specialty pricing depends on the approved Edge rank. The M.E.C.H. section contains a training gate, with no equipment profile. Source-book overlaps are limited to available references. | Setting rules.md, full export |
 
 ## Existing rule audits
@@ -613,7 +611,6 @@ A document without detected fields may still be handled by setting scripts. Rule
 | equipment | Aegis | Native armor or shield stats, Additional actions, Grid Inventory Bulk |
 | equipment | Target Shield | Native armor or shield stats, Additional actions, Grid Inventory Bulk |
 | equipment | Manablade Accumulator | Item use automation |
-| equipment | Power Gauntlet | Native weapon stats, Additional actions, Better Effects flags, Grid Inventory Bulk, Ammunition, charge packs, and weapon equipment |
 | gear | Cargo Loader · Left Pincer | Native weapon stats, Grid Inventory Bulk, Gear storage or natural weapon metadata |
 | gear | Cargo Loader · Right Pincer | Native weapon stats, Grid Inventory Bulk, Gear storage or natural weapon metadata |
 | gear | Body compartment | Grid Inventory Bulk |
@@ -799,11 +796,6 @@ A document without detected fields may still be handled by setting scripts. Rule
 | gear | Painkiller Solo | Charge tracking, Item use automation, Grid Inventory Bulk |
 | gear | Mindbooster | Charge tracking, Item use automation, Grid Inventory Bulk |
 | gear | Dissolution Spray | Grid Inventory Bulk |
-| gear | Empty Mana Battery | Charge tracking |
-| gear | Charged Mana Battery (10 charges) | Charge tracking |
-| gear | Single Charge (via charger) | Grid Inventory Bulk |
-| gear-tools | Power Gauntlet · Mana Batteries | Macro command |
-| gear-tools | Power Gauntlet · Amplification | Macro command |
 | gear-tools | Gear Controls | Macro command |
 | gear-tools | Toggle Mana Generator | Macro command |
 | effects | Blessing | Active Effect changes or statuses, Conditional Better Effects rules |

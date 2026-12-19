@@ -164,7 +164,7 @@ function pick(list,key,description="") {
 export function itemIcon(pack,document) {
   const name = slug(document.name);
   const description = document.system?.description ?? document.description ?? "";
-  if (/faith-s-favoured|^scope$|weapon-gimble|^power-gauntlet$|mana-battery|^single-charge-via-charger$/.test(name) && isBuiltInIcon(document.img)) return document.img;
+  if (/faith-s-favoured|^scope$|weapon-gimble/.test(name) && isBuiltInIcon(document.img)) return document.img;
   for (const [subject,pattern] of themes) if (subject.test(name)) {
     const icon = pick(assets.filter(path=>pattern.test(path)),name,description);
     if (icon) return icon;

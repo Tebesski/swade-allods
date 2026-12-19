@@ -1,0 +1,7 @@
+{
+  "name": "Power Glove · Stun",
+  "img": "systems/swade/assets/icons/status/status_stunned.svg",
+  "command": "const selected = [...game.user.targets];\nconst target = typeof targetActor !== \"undefined\" && targetActor ? targetActor\n  : typeof targetToken !== \"undefined\" && targetToken ? targetToken.actor\n  : selected.length === 1 ? selected[0].actor : null;\nif (!target?.isOwner || !target.system.attributes?.vigor)\n  return ui.notifications.warn(\"Target one creature you control, then run this macro after it fails its Vigour roll.\");\n\nawait target.toggleActiveEffect(\"stunned\", {active: true});",
+  "type": "script",
+  "scope": "global"
+}

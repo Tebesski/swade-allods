@@ -16,14 +16,12 @@ import {installPowerModifiers} from "./power-modifier-runtime.mjs";
 import {installAncestryChoices} from "./ancestry-choices.mjs";
 import {installPowerEdgeRules} from "./power-edge-rules.mjs";
 import {installPowerAdvancement} from "./power-advancement.mjs";
-import {installPowerGauntlet} from "./power-gauntlet-combat.mjs";
 
 Hooks.once("init",installCharacterHooks);
 Hooks.once("ready",()=>{
   installHealingHooks();
   installVisionHooks();
   installWeaponAccessories();
-  installPowerGauntlet();
 });
 Hooks.once("setup",()=>{
   installFaithsFavoured();

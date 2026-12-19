@@ -1,8 +1,0 @@
-{
-  "_id": "e421f499648a85ed",
-  "name": "Power Gauntlet · Mana Batteries",
-  "type": "script",
-  "scope": "global",
-  "img": "icons/commodities/tech/battery-arcane-crystal-green.webp",
-  "command": "if (!game.modules.get(\"swade-allods\")?.active) return ui.notifications.warn(\"Enable the updated SWADE Allods module first.\");\nconst {runGauntletMacro} = await import(\"/modules/swade-allods/scripts/power-gauntlet-macros.mjs\");\ntry { await runGauntletMacro(\"batteries\", typeof item !== \"undefined\" && item ? item : typeof actor !== \"undefined\" ? actor : undefined); } catch (error) { ui.notifications.error(error.message); }"
-}
