@@ -19,6 +19,14 @@
   "optionalModules": ["swade-better-combat", "swade-hud"],
   "decisions": [
     {
+      "id": "weapon-grip-toggle",
+      "rule": "Weapon grip toggle",
+      "status": "automated",
+      "source": "User-supplied weapon Action rule",
+      "implementation": "The standalone macro equips the weapon in two hands, enables Better Combat's Two Handed setting, and changes Str+d8 to Str+d10. Repeating the Action restores the original values.",
+      "reason": "Import imports/toggle-weapon-grip-macro.json and assign it to a weapon Action so the macro knows which weapon to update."
+    },
+    {
       "id": "ancestries-fixed-grants",
       "rule": "Ancestries · Starting traits, natural weapons and fixed grants",
       "status": "automated",

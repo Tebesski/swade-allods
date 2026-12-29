@@ -124,7 +124,9 @@ function rerollChoice(message) {
   const duty = combat && owned(actor,"edge","remember-your-duty") && hasRoll("imperial-duty") && `imperial-duty-${combat.id}`;
   if (duty && !spentCastRerolls(actor).includes(duty)) return {actor,roll,key:duty,label:"Remember Your Duty!",perCast:true};
   if (hasRoll("fear") && commandingAlly(message,actor)) return {actor,roll,key:message.id,label:"Courage"};
-  if (name==="stealth" && (active.includes("allods-boots-of-elvenkind") || active.includes("allods-cloak-of-elvenkind") && hasRoll("hood-up"))) {
+  const actorFlagsAtRoll = context.attacker ?? active;
+  if (name==="stealth" && (actorFlagsAtRoll.includes("allods-boots-of-elvenkind")
+    || actorFlagsAtRoll.includes("allods-cloak-of-elvenkind") && actorFlagsAtRoll.includes("hood-up"))) {
     return {actor,roll,key:message.id,label:"Elfinkind"};
   }
   if (name==="notice" && active.includes("allods-eyes-of-the-eagle") && hasRoll("sight")) return {actor,roll,key:message.id,label:"Eyes of the Eagle"};
