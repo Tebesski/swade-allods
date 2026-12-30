@@ -14,7 +14,11 @@ const workflows = {
 };
 const windows = new Map();
 const {ApplicationV2, HandlebarsApplicationMixin} = foundry.applications.api;
-const workflowFor = item => workflows[model(item)] ?? (gearConfiguration(flag(item,"key")) ? workflows.action : null);
+const workflowFor = item => {
+  const key = flag(item,"key");
+  if (key==="combat-mana-potion") return null;
+  return workflows[model(item)] ?? (gearConfiguration(key) ? workflows.action : null);
+};
 export const hasGearControls = item => Boolean(item?.documentName==="Item" && item.isOwner && item.actor?.isOwner && workflowFor(item));
 
 class GearConsole extends HandlebarsApplicationMixin(ApplicationV2) {

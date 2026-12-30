@@ -368,7 +368,6 @@ try {
 
   await page.evaluate(async()=>{
     const qa = gearQA;
-    const {useGearAction} = await import("/modules/swade-allods/scripts/gear-actions.mjs");
     qa.neutral = await Actor.create({name:"QA Gear Observer",type:"npc"});
     qa.combat = await Combat.create({active:true,scene:qa.scene.id});
     await qa.combat.createEmbeddedDocuments("Combatant",[
@@ -377,20 +376,23 @@ try {
     ]);
     await qa.actor.update({"system.powerPoints.general":{value:0,max:10}});
     await qa.combat.update({round:1,turn:0},{turnEvents:false});
-    await useGearAction(qa.combatPotion,"potion");
-    await qa.combat.update({turn:1});
+    const baseline = new Set(game.messages.keys());
+    qa.potionMessages = ()=>game.messages.filter(message=>!baseline.has(message.id) && message.speaker.actor===qa.actor.id);
+    qa.potionUses = qa.combatPotion.system.charges.default.value;
+    const template = await foundry.utils.fromUuid("Compendium.swade-allods.effects.Item.8ef67f60bc6c5ad7");
+    await game.modules.get("swade-better-effects").api.applyEffectTemplate(template,qa.actor);
   });
-  await page.waitForFunction(()=>gearQA.actor.effects.some(effect=>effect.getFlag("swade-allods","combatManaPotion")?.stage===1));
-  const firstDose = await page.evaluate(()=>gearQA.actor.system.powerPoints.general.value);
-  assert.ok(firstDose>=1 && firstDose<=4);
-  await page.evaluate(async()=>{
-    await gearQA.combat.update({round:2,turn:0});
-    await gearQA.combat.update({turn:1});
+  await page.waitForFunction(()=>gearQA.potionMessages().some(message=>message.content.includes("1d4 Power Points")));
+  await page.evaluate(()=>gearQA.combat.update({round:2,turn:0}));
+  await page.waitForFunction(()=>gearQA.potionMessages().some(message=>message.content.includes("1d4 − 1 Power Points")));
+  const potion = await page.evaluate(()=>{
+    const qa = gearQA;
+    return {points:qa.actor.system.powerPoints.general.value,uses:qa.combatPotion.system.charges.default.value,
+      initialUses:qa.potionUses,controls:game.modules.get("swade-allods").api.hasGearControls(qa.combatPotion),
+      messages:qa.potionMessages().filter(message=>message.content.includes("Power Points")).length};
   });
-  await page.waitForFunction(()=>!gearQA.actor.effects.some(effect=>effect.getFlag("swade-allods","combatManaPotion")));
-  const nextDose = await page.evaluate(()=>gearQA.actor.system.powerPoints.general.value)-firstDose;
-  assert.ok(nextDose>=1 && nextDose<=3);
-  console.log("PASS combat potion restores PP at each of the two turn endings");
+  assert.deepEqual(potion,{points:0,uses:potion.initialUses,initialUses:potion.initialUses,controls:false,messages:2});
+  console.log("PASS applying the Combat Mana Potion effect posts two reminders without spending a charge or changing Power Points");
   assert.deepEqual(errors,[]);
 } catch (error) {
   if (errors.length) console.error(errors);

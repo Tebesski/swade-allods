@@ -474,6 +474,15 @@
       "reason": "The table spends charges and resolves Vigour separately. Run Repulse after qualifying damage and move the target at the table. The macros do not use the Allods runtime."
     },
     {
+      "id": "combat-mana-potion",
+      "rule": "Combat mana potion",
+      "status": "assisted",
+      "source": "content/Gear & Money.md, Remedies · Combat mana potion",
+      "implementation": "The gear entry links to a standalone Better Effects template. Lingering posts a public 1d4 Power Points reminder on application and a public 1d4 minus 1 Power Points reminder, minimum 1, at the start of the next round.",
+      "reason": "The table resolves the potion use and updates the actor’s Power Points from the reminders.",
+      "documents": ["gear.Item.0943dfc9cb1d9a89", "effects.Item.8ef67f60bc6c5ad7"]
+    },
+    {
       "id": "compendium-source-review",
       "rule": "Import audit · Coverage and representation",
       "status": "assisted",

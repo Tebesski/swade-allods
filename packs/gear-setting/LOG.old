@@ -1,3 +1,5 @@
-2026/12/28-13:18:05.129 3d74 Recovering log #112
-2026/12/28-13:18:05.132 3d74 Delete type=0 #112
-2026/12/28-13:18:05.132 3d74 Delete type=3 #111
+2026/12/30-19:57:46.760 4628 Delete type=3 #1
+2026/12/30-19:57:46.768 3e0c Level-0 table #5: started
+2026/12/30-19:57:46.771 3e0c Level-0 table #5: 134664 bytes OK
+2026/12/30-19:57:46.772 3e0c Delete type=0 #3
+2026/12/30-19:57:46.773 3e0c Manual compaction at level-0 from '!' @ 72057594037927935 : 1 .. '~' @ 0 : 0; will stop at (end)

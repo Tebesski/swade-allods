@@ -1,6 +1,6 @@
 # SWADE Allods automation report
 
-Generated from the current authoring sources. The compendium databases were not rebuilt for this report.
+Generated from the setting’s authoring sources after a successful pack build. After a partial build, entries outside the selected packs describe the current source.
 Configured fields show what is present in the generated documents. The rule decisions record how the source rules are handled.
 
 ## Automated and assisted rules
@@ -51,6 +51,7 @@ Configured fields show what is present in the generated documents. The rule deci
 | Shared Power Modifiers · Costs, effects and damage properties | assisted | Eligible Allods casts use Better Powers choices for Armor Piercing, Heavy Weapon, Range, Glow or Shroud, Hinder or Hurry, Hasty, Selective, Fatigue, Lingering Damage and Change Trapping. The native dialog prices and checks the total, spends it on success or up to 1 PP on failure, and keeps the No PP penalty workflow. Healing and Accelerated Recovery use their own treatment costs. The cast card projects AP and Heavy Weapon, records the changed trapping tag, exposes temporary target effects, caps Fatigue before Incapacitation and schedules approved lingering damage for the recipient’s next turn. | Powers.lk, New Modifiers (the two embedded pages omitted from the Markdown export) |
 | Relief · Additional Recipients | assisted | Better Powers bundles the recipient count at +1 PP each, and the Relief workflow offers the chosen condition removal or Numb effect for each recipient. | Setting rules.md, Relief |
 | Power Glove · Standalone macros | assisted | The three imports in imports/power-glove apply a five-round effect scoped to a single weapon tagged power-glove, apply the native Stunned status, and post the Size-adjusted Repulse distance to chat. Amplification is stored on the wielder because SWADE tracks expiry for actor effects and resolves its weapon override by item ID. | Power Glove macro revision, 2026-12-19 |
+| Combat mana potion | assisted | The gear entry links to a standalone Better Effects template. Lingering posts a public 1d4 Power Points reminder on application and a public 1d4 minus 1 Power Points reminder, minimum 1, at the start of the next round. | content/Gear & Money.md, Remedies · Combat mana potion |
 | Import audit · Coverage and representation | assisted | Compared the export’s named powers, Edges, Hindrances, gear, equipment, backgrounds and skills with the installed packs. Verified stable document IDs; Scope and Weapon Gimble are in the separate accessory pack, and shield damage is a native Bash action. | Setting rules.md, full export |
 
 ## Manual, partial and blocked rules
@@ -94,6 +95,7 @@ Configured fields show what is present in the generated documents. The rule deci
 | Shared Power Modifiers · Costs, effects and damage properties | assisted | The caster or GM confirms that a target was affected before applying a modifier. Declare limited-free-action use, physical trapping interactions, and Selective exceptions for persistent terrain or objects at the table. Glow uses a preset color. For a power whose base damage is a complex expression or has no combat turn, confirm the follow-up damage and timing. Existing Allods-linked core powers receive eligible choices through the native casting integration. | Powers.lk, New Modifiers (the two embedded pages omitted from the Markdown export) |
 | Relief · Additional Recipients | assisted | Confirm affected recipients and whether a condition is sustained by an ongoing effect. | Setting rules.md, Relief |
 | Power Glove · Standalone macros | assisted | The table spends charges and resolves Vigour separately. Run Repulse after qualifying damage and move the target at the table. The macros do not use the Allods runtime. | Power Glove macro revision, 2026-12-19 |
+| Combat mana potion | assisted | The table resolves the potion use and updates the actor’s Power Points from the reminders. | content/Gear & Money.md, Remedies · Combat mana potion |
 | Import audit · Coverage and representation | assisted | Combat Specialty pricing depends on the approved Edge rank. The M.E.C.H. section contains a training gate, with no equipment profile. Source-book overlaps are limited to available references. | Setting rules.md, full export |
 
 ## Existing rule audits
@@ -872,6 +874,7 @@ A document without detected fields may still be handled by setting scripts. Rule
 | effects | Enhanced thrusters | Better Effects flags |
 | effects | Environmental adaptation | Active Effect changes or statuses, Conditional Better Effects rules |
 | effects | Mana proximity sensors | Better Effects flags |
+| effects | Combat Mana Potion | Delayed onset and effect levels |
 | effects | Knuckleduster | Active Effect changes or statuses, Better Effects flags, Conditional Better Effects rules |
 | effects | Rejuve | Active Effect changes or statuses, Conditional Better Effects rules |
 | effects | Heartstopper | Active Effect changes or statuses |

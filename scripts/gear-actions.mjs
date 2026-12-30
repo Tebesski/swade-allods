@@ -1,5 +1,5 @@
-import {ID, POWERS, TEMPLATES, dialog, effectData, escape, flag, post, report, selectedTargets, skill} from "./shared.mjs";
-import {authority, clock, gearOwner, gearQueue, gearState, now, runningSeconds, writeGear} from "./gear-state.mjs";
+import {ID, POWERS, TEMPLATES, dialog, escape, flag, post, report, selectedTargets, skill} from "./shared.mjs";
+import {clock, gearOwner, gearQueue, gearState, now, runningSeconds, writeGear} from "./gear-state.mjs";
 import {configureGear, gearConfiguration, gearConfigurationView} from "./gear-configuration.mjs";
 import {loaderEffect, toggleLoader} from "./cargo-loader.mjs";
 import {COMBAT, isSwitchedOn, switchGear, usesNativeToggle} from "./gear-toggle.mjs";
@@ -18,7 +18,6 @@ const actions = {
   "crawler-rig":[["climb","Roll Athletics to climb"]],
   "skripachev-counter":[["radiation","Read mana exposure"]],
   "rapid-onset-mana-potion":[["potion","Restore 3 PP"]],
-  "combat-mana-potion":[["potion","Drink combat potion"]],
   "slow-acting-mana-potion":[["potion","Apply one hourly +5 PP bonus"]],
   "healing-salve":[["heal","Mundane Healing with salve"],["stabilize","Roll to stabilize · +2"]],
   "mana-tech-mine":[["blast","Roll damage · 5d10, AP 20"]],
@@ -32,7 +31,6 @@ const actions = {
   glowsticks:[["light","Crack glowstick and spend a use"]]
 };
 const playState = key=>key==="rebreather"?{remaining:43200,activeSince:null}:null;
-const potionFlag = "combatManaPotion";
 const deviceFlag = flagData=>`flags.${ID}.${flagData}`;
 const check = (item,label,attribute,modifier,flags=[]) => item.actor.rollAttribute(attribute,{
   flavour:label,additionalMods:modifier?[{label:item.name,value:modifier}]:[],effectFlags:flags
@@ -116,22 +114,10 @@ async function restorePP(actor,pool,points) {
 async function drink(item) {
   const actor = item.actor;
   const key = flag(item,"key");
+  if (!["rapid-onset-mana-potion","slow-acting-mana-potion"].includes(key)) return;
   const pool = await choosePool(actor,item.name);
   if (!pool) return;
   await gearQueue(actor.uuid,async()=>{
-    if (key==="combat-mana-potion") {
-      const combat = game.combat, combatant = combat?.combatant;
-      if (!combat?.started || combatant?.actor?.uuid!==actor.uuid) throw new Error("Drink this potion on the character’s current combat turn.");
-      if (actor.effects.some(effect=>effect.active && flag(effect,potionFlag)?.combat===combat.uuid)) {
-        throw new Error("A combat mana potion is already restoring this character’s Power Points.");
-      }
-      const source = effectData(item.name,{description:"<p>Power Points return at the end of this turn and the next.</p>",
-        metadata:{[potionFlag]:{combat:combat.uuid,combatant:combatant.id,pool,stage:0,lastRound:null}}});
-      const [effect] = await actor.createEmbeddedDocuments("ActiveEffect",[source]);
-      try { await expendGear(item); }
-      catch (error) { await effect.delete(); throw error; }
-      return;
-    }
     await expendGear(item);
     await restorePP(actor,pool,key==="rapid-onset-mana-potion"?3:5);
   });
@@ -230,24 +216,6 @@ export async function useGearAction(item,action) {
   }
 }
 
-async function finishPotionTurn(combat,previous,current) {
-  if (!previous?.combatantId || current.round<previous.round ||
-      current.round===previous.round && current.turn<=previous.turn) return;
-  const combatant = combat.combatants.get(previous.combatantId), actor = combatant?.actor;
-  if (!actor || !authority(actor)) return;
-  return gearQueue(actor.uuid,async()=>{
-    const effect = actor.effects.find(effect=>effect.active && flag(effect,potionFlag)?.combat===combat.uuid &&
-      flag(effect,potionFlag).combatant===combatant.id);
-    const grant = flag(effect,potionFlag);
-    if (!grant || grant.lastRound===previous.round) return;
-    const dice = await new Roll("1d4").evaluate();
-    await dice.toMessage({speaker:ChatMessage.getSpeaker({actor}),flavor:"Combat mana potion"});
-    await restorePP(actor,grant.pool,grant.stage===0?dice.total:Math.max(1,dice.total-1));
-    if (grant.stage===0) await effect.setFlag(ID,potionFlag,{...grant,stage:1,lastRound:previous.round});
-    else await effect.delete();
-  });
-}
-
 const dispersal = new Set(["riot-gas-grenade","smoke-grenade"]);
 const illumination = {"signal-flares":1800,glowsticks:21600};
 const templateKeys = new Set([...dispersal,...Object.keys(illumination),"riot-foam-grenade","stun-grenade"]);
@@ -279,14 +247,6 @@ function removeVisorIllumination(actor,_skill,_roll,modifiers) {
 
 export function installGearActions() {
   Hooks.on("swadePreRollSkill",removeVisorIllumination);
-  Hooks.on("combatTurnChange",(combat,previous,current)=>void finishPotionTurn(combat,previous,current).catch(report));
-  Hooks.on("deleteCombat",(combat,_options,userId)=>{
-    if (userId!==game.user.id) return;
-    const actors = new Set(combat.combatants.map(entry=>entry.actor).filter(Boolean));
-    for (const actor of actors) for (const effect of actor.effects) {
-      if (flag(effect,potionFlag)?.combat===combat.uuid) void effect.delete().catch(report);
-    }
-  });
   Hooks.on("createRegion",(region)=>{
     if (!game.user.isActiveGM) return;
     const origin = region.getFlag("swade","origin");

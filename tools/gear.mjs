@@ -4,7 +4,7 @@ import {manaPowerAction} from "../scripts/mana-power.mjs";
 import {gearConfiguration} from "../scripts/gear-configuration.mjs";
 import {wornGearEffect} from "../scripts/gear-passives.mjs";
 import {COMBAT, toggleData} from "../scripts/gear-toggle.mjs";
-import {field, html, id, item, raw, sections, template as effectTemplate, uuid} from "./source.mjs";
+import {field, html, id, item, link, raw, sections, template as effectTemplate, uuid} from "./source.mjs";
 import {augments, gearBuffs, gearEffect, gearPassives} from "./gear-rules.mjs";
 
 const pack = "gear";
@@ -29,7 +29,7 @@ const devices = {
 const shieldModels = [["Civilian",2,4,"Budget Stretch"],["Standard",3,8,"Investment"],
   ["Military",4,12,"Major"],["Heavy-Duty",4,16,"Extravagance"]];
 const scripted = new Set(["hooligan-tool","bolt-cutter","safecracker-kit","handcuffs","rebreather","glide-suit",
-  "rapid-onset-mana-potion","combat-mana-potion","slow-acting-mana-potion","healing-salve","cargo-loader",
+  "rapid-onset-mana-potion","slow-acting-mana-potion","healing-salve","cargo-loader",
   "mana-tech-mine","magical-mine","dissolution-spray","signal-flares","glowsticks","breathing-mask",
   "crawler-rig","spec-ops-visor","skripachev-counter"]);
 const packsOf = {"beacon":[1,"Send beacon"],"signal-flares":[6,"Light a flare","large",1800],
@@ -127,9 +127,18 @@ function addGear(name,body,group,options={}) {
   }
   if (options.tags) flags[EFFECTS] = {tags:options.tags,flagActivation:"equipped"};
   if (template) flags[TEMPLATES] = grenadeTemplate(template);
-  const description = html(body) + (device || scripted.has(key)
+  let description = html(body) + (device || scripted.has(key)
     ? "<p>Open <strong>Gear Controls</strong> in the owned item’s sheet menu.</p>" : "")+
     (options.augment ? "<p>Keep the item in the patient’s inventory. Select the surgeon and open <strong>Augment Surgery</strong> in the item’s header menu.</p>" : "");
+  if (key==="combat-mana-potion") {
+    const recovery = effectTemplate("Combat Mana Potion", {duration:{value:2,units:"rounds",expiry:"roundStart"}}, {key,group:"Gear"});
+    recovery.effects[0].flags[EFFECTS].lingering = {enabled:true,behaviours:[
+      "Restore <strong>1d4 Power Points</strong>.",
+      "Restore <strong>1d4 − 1 Power Points</strong> (minimum 1)."
+    ].map((message,index)=>({id:`b${id("effects",`${key}/message/${index+1}`)}`,type:"message",
+      round:index+1,timing:"start",message:{mode:"public",html:`<p>${message}</p>`}}))};
+    description += `<p>Apply the ${link("effects",key,"Combat Mana Potion effect")} to post the two recovery reminders.</p>`;
+  }
   const doc = item(pack,name,type,{...native,...options.system,description},{key,group,effects:activation,flags,meta});
   doc.img = art[options.icon ?? "tools"];
   return doc;
